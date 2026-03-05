@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>资链通 - 智能确权系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00c6ff;
+            --primary-dark: #0072ff;
+            --secondary: #6a11cb;
+            --success: #00f2c3;
+            --warning: #f6d365;
+            --danger: #ff416c;
+            --purple: #8e2de2;
+            --dark-bg: #0a0e17;
+            --dark-card: #161e2e;
+            --dark-border: #22304a;
+            --text-light: #e6f1ff;
+            --text-gray: #8ca0c7;
+            --glow-primary: 0 0 18px 2px rgba(0, 198, 255, 0.18), 0 0 32px 0 rgba(0,198,255,0.08);
+            --glow-secondary: 0 0 15px rgba(106, 17, 203, 0.7);
+            --transition: all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+            --card-radius: 22px;
+            --card-shadow: 0 8px 32px 0 rgba(0,198,255,0.10), 0 1.5px 8px 0 rgba(0,0,0,0.10);
+            --sidebar-blur: blur(14px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-light);
+            line-height: 1.7;
+            letter-spacing: 0.01em;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 10% 20%, rgba(0, 198, 255, 0.13) 0%, transparent 30%),
+                        radial-gradient(circle at 90% 80%, rgba(106, 17, 203, 0.10) 0%, transparent 35%);
+            z-index: -1;
+        }
+
+        /* 顶部导航栏 - 与 main.html 完全一致 */
+        .top-bar {
+            height: 70px;
+            background: rgba(10, 14, 23, 0.92);
+            backdrop-filter: blur(14px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 38px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            border-bottom: 1.5px solid var(--dark-border);
+            box-shadow: 0 6px 24px rgba(0, 198, 255, 0.08);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .logo-icon {
+            font-size: 32px;
+            color: var(--primary);
+            text-shadow: var(--glow-primary);
+        }
+
+        .logo-text {
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1.5px;
+        }
+
+        .nav-items {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-item {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--dark-card);
+            border: 1.5px solid var(--dark-border);
+            color: var(--text-gray);
+            font-size: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(0,198,255,0.04);
+        }
+
+        .nav-item:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+            box-shadow: var(--glow-primary);
+            transform: translateY(-2px) scale(1.06);
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -7px;
+            right: -7px;
+            background: var(--danger);
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(255,65,108,0.18);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            box-shadow: var(--glow-primary);
+        }
+
+        .username {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 230px;
+            background: var(--dark-card);
+            border-radius: 14px;
+            padding: 12px 0;
+            margin-top: 18px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(12px);
+            transition: var(--transition);
+            border: 1.5px solid var(--dark-border);
+            box-shadow: 0 12px 36px rgba(0, 198, 255, 0.10);
+            z-index: 110;
+        }
+
+        .user-profile:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 24px;
+            color: var(--text-gray);
+            text-decoration: none;
+            transition: var(--transition);
+            font-size: 15px;
+            border-radius: 8px;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(0, 198, 255, 0.13);
+            color: var(--primary);
+            transform: scale(1.04);
+        }
+
+        /* 侧边栏 - 与 main.html 完全一致 */
+        .sidebar {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            bottom: 0;
+            width: 250px;
+            background: rgba(10, 14, 23, 0.90);
+            backdrop-filter: var(--sidebar-blur);
+            border-right: 1.5px solid var(--dark-border);
+            padding: 32px 0 18px 0;
+            overflow-y: auto;
+            z-index: 90;
+            transition: var(--transition);
+            box-shadow: 2px 0 18px 0 rgba(0,198,255,0.04);
+        }
+
+        .sidebar-section {
+            padding: 0 22px 22px;
+            margin-bottom: 22px;
+            border-bottom: 1.5px solid var(--dark-border);
+        }
+
+        .sidebar-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-title::after {
+            content: '';
+            flex: 1;
+            height: 1.5px;
+            background: linear-gradient(to right, var(--primary), transparent);
+            margin-left: 12px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 15px 22px;
+            color: var(--text-gray);
+            text-decoration: none;
+            border-radius: 10px;
+            margin: 10px 0;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            font-size: 16px;
+        }
+
+        .sidebar-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            transform: translateX(-100%);
+            transition: var(--transition);
+        }
+
+        .sidebar-link:hover {
+            background: rgba(0, 198, 255, 0.13);
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0,198,255,0.04);
+        }
+
+        .sidebar-link:hover::before {
+            transform: translateX(0);
+        }
+
+        .sidebar-link.active {
+            background: rgba(0, 198, 255, 0.18);
+            color: var(--primary);
+            box-shadow: 0 4px 16px rgba(0,198,255,0.08);
+        }
+
+        .sidebar-link.active::before {
+            transform: translateX(0);
+        }
+
+        /* 主内容容器 */
+        .container {
+            margin-left: 250px;
+            padding: 90px 48px 48px;
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+
+        /* 系统头部 - 与 main.html 完全一致 */
+        .system-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            background: linear-gradient(135deg, #1a202cbb 0%, #2d3748cc 100%);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            color: #fff;
+            font-family: 'Segoe UI', 'Microsoft YaHei', system-ui, -apple-system, BlinkMacSystemFont;
+            position: relative;
+            overflow: visible;
+            transition: all 0.3s ease;
+            min-height: 90px;
+            box-shadow: 0 4px 24px 0 rgba(0,0,0,0.10);
+        }
+
+        .system-header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 20% 30%, rgba(72, 187, 120, 0.08) 0%, transparent 40%),
+                        radial-gradient(circle at 80% 70%, rgba(66, 153, 225, 0.08) 0%, transparent 40%);
+            z-index: 0;
+        }
+
+        .system-identity {
+            position: relative;
+            z-index: 1;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .solution-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.3rem 1rem;
+            background: linear-gradient(90deg, rgba(72,187,120,0.18) 0%, rgba(66,153,225,0.13) 100%);
+            border: 1px solid #48bb78;
+            border-radius: 1rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #68d391;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+            box-shadow: 0 2px 8px 0 rgba(72,187,120,0.08);
+            backdrop-filter: blur(4px);
+            transition: all 0.3s;
+        }
+
+        .solution-badge:hover {
+            background: rgba(72, 187, 120, 0.3);
+            transform: translateY(-2px) scale(1.04);
+            box-shadow: 0 4px 16px rgba(72, 187, 120, 0.18);
+        }
+
+        .system-name {
+            display: flex;
+            flex-direction: column;
+            gap: 0.1rem;
+        }
+
+        .system-name h1 {
+            margin: 0;
+            font-size: 2.1rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: baseline;
+            gap: 0.7rem;
+            background: linear-gradient(90deg, #68d391 0%, #4299e1 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 12px rgba(66, 153, 225, 0.18);
+            line-height: 1.1;
+        }
+
+        .system-name .module {
+            font-size: 1.05rem;
+            font-weight: 400;
+            color: #a0aec0;
+            opacity: 0.8;
+            background: none;
+            -webkit-text-fill-color: initial;
+        }
+
+        .system-code {
+            margin: 0.2rem 0 0;
+            font-size: 0.92rem;
+            color: #cbd5e0;
+            font-family: 'SF Mono', Monaco, monospace;
+            opacity: 0.85;
+            letter-spacing: 0.5px;
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            position: relative;
+            z-index: 1;
+            margin-left: auto;
+            justify-content: flex-end;
+        }
+
+        .status-indicator, .version-tag {
+            font-weight: 600;
+            background: none;
+            -webkit-background-clip: initial;
+            -webkit-text-fill-color: initial;
+            background-clip: initial;
+            color: inherit;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.98rem;
+            padding: 0.5rem 1.1rem;
+            background: linear-gradient(90deg, rgba(72,187,120,0.08) 0%, rgba(66,153,225,0.08) 100%);
+            border-radius: 0.9rem;
+            font-weight: 600;
+            color: #68d391;
+            box-shadow: 0 2px 8px 0 rgba(72,187,120,0.08);
+            border: 1px solid rgba(72,187,120,0.18);
+            backdrop-filter: blur(4px);
+            transition: all 0.3s;
+            order: 2;
+        }
+
+        .status-indicator:hover {
+            background: rgba(72, 187, 120, 0.13);
+            transform: translateY(-2px) scale(1.04);
+            box-shadow: 0 4px 16px rgba(72, 187, 120, 0.18);
+        }
+
+        .pulse-dot {
+            width: 0.7rem;
+            height: 0.7rem;
+            background: linear-gradient(135deg, #48bb78 60%, #38b2ac 100%);
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 0 8px 2px #48bb7833;
+        }
+
+        .pulse-dot::before {
+            content: '';
+            position: absolute;
+            top: -6px; left: -6px; right: -6px; bottom: -6px;
+            background: rgba(72, 187, 120, 0.18);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 1; }
+            70% { transform: scale(1.5); opacity: 0; }
+            100% { transform: scale(0.8); opacity: 0; }
+        }
+
+        .version-tag {
+            padding: 0.35rem 0.8rem;
+            background: rgba(255, 255, 255, 0.13);
+            border-radius: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #e2e8f0;
+            font-family: 'SF Mono', Monaco, monospace;
+            letter-spacing: 0.5px;
+            margin-left: 0.5rem;
+            opacity: 0.92;
+            border: 1px solid #334155;
+            transition: all 0.3s;
+            order: 1;
+        }
+
+        .version-tag:hover {
+            background: rgba(255, 255, 255, 0.18);
+            transform: translateY(-2px) scale(1.04);
+        }
+
+        /* 智能确权系统样式 */
+        .ownership-container {
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 48px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* 新增功能卡片 */
+        .feature-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 32px;
+        }
+
+        .feature-card {
+            background: var(--dark-card);
+            border-radius: var(--card-radius);
+            padding: 36px;
+            border: 1.5px solid var(--dark-border);
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--glow-primary);
+        }
+
+        .card-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            font-size: 28px;
+            color: white;
+            box-shadow: var(--glow-primary);
+        }
+
+        .card-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-light);
+        }
+
+        .card-description {
+            font-size: 16px;
+            color: var(--text-gray);
+            line-height: 1.7;
+            margin-bottom: 24px;
+        }
+
+        .card-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: rgba(0, 198, 255, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 50px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .card-action:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* 实时数据面板 */
+        .real-time-panel {
+            background: var(--dark-card);
+            border-radius: var(--card-radius);
+            padding: 36px;
+            border: 1.5px solid var(--dark-border);
+            box-shadow: var(--card-shadow);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .panel-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        .refresh-btn {
+            padding: 8px 16px;
+            background: rgba(0, 198, 255, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 20px;
+            color: var(--primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .refresh-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .real-time-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+        }
+
+        .real-time-stat {
+            text-align: center;
+            padding: 24px;
+            background: rgba(22, 30, 46, 0.82);
+            border-radius: 16px;
+            border: 1px solid var(--dark-border);
+            transition: var(--transition);
+        }
+
+        .real-time-stat:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--glow-primary);
+        }
+
+        .real-time-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .real-time-label {
+            font-size: 14px;
+            color: var(--text-gray);
+        }
+
+        /* 交互式验证表单 */
+        .verification-form {
+            background: var(--dark-card);
+            border-radius: var(--card-radius);
+            padding: 36px;
+            border: 1.5px solid var(--dark-border);
+            box-shadow: var(--card-shadow);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--dark-border);
+            border-radius: 12px;
+            padding: 48px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(0, 198, 255, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary);
+            background: rgba(0, 198, 255, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: var(--primary);
+            margin-bottom: 16px;
+        }
+
+        .upload-text {
+            font-size: 18px;
+            color: var(--text-gray);
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            font-size: 14px;
+            color: var(--text-gray);
+            opacity: 0.7;
+        }
+
+        .file-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 32px;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: var(--glow-primary);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 198, 255, 0.6);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-gray);
+            border: 1px solid var(--dark-border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feature-card, .real-time-panel, .verification-form {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .container {
+                margin-left: 70px;
+                padding: 90px 8px 12px;
+            }
+            
+            .sidebar-title span, 
+            .sidebar-link span {
+                display: none;
+            }
+            
+            .sidebar-link {
+                justify-content: center;
+                padding: 15px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .ownership-container {
+                padding: 24px 16px;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子背景 -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- 顶部导航栏 - 与 main.html 完全一致 -->
+    <div class="top-bar">
+        <div class="logo">
+            <i class="fas fa-link logo-icon"></i>
+            <div class="logo-text">资链通</div>
+        </div>
+        
+        <div class="nav-items">
+            <a class="nav-item" href="#">
+                <i class="fas fa-bell"></i>
+                <div class="notification-count" id="notification-count">3</div>
+            </a>
+            
+            <a class="nav-item" href="settings.html">
+                <i class="fas fa-cog"></i>
+            </a>
+            
+            <a class="nav-item" href="#">
+                <i class="fas fa-question-circle"></i>
+            </a>
+            
+            <div class="user-profile">
+                <div class="avatar" id="user-avatar">USER</div>
+                <div class="username" id="username">管理员</div>
+                
+                <div class="dropdown-menu">
+                    <a class="dropdown-item" href="profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>个人中心</span>
+                    </a>
+                    <a class="dropdown-item" href="settings.html">
+                        <i class="fas fa-cog"></i>
+                        <span>账户设置</span>
+                    </a>
+                    <a class="dropdown-item" href="history.html">
+                        <i class="fas fa-history"></i>
+                        <span>操作历史</span>
+                    </a>
+                    <a class="dropdown-item" href="#" id="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>退出登录</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 侧边栏 - 与 main.html 完全一致 -->
+    <div class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">
+                <i class="fas fa-sitemap"></i>
+                <span>系统架构层级</span>
+            </div>
+            <a href="main.html" class="sidebar-link">
+                <i class="fas fa-layer-group"></i>
+                <span>主系统</span>
+            </a>
+            <a href="profile.html" class="sidebar-link">
+                <i class="fas fa-user"></i>
+                <span>个人中心</span>
+            </a>
+            <a href="settings.html" class="sidebar-link">
+                <i class="fas fa-cogs"></i>
+                <span>账户设置</span>
+            </a>
+            <a href="history.html" class="sidebar-link">
+                <i class="fas fa-history"></i>
+                <span>操作历史</span>
+            </a>
+        </div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-title">
+                <i class="fas fa-microchip"></i>
+                <span>核心技术模块</span>
+            </div>
+            <a href="smart-ownership.html" class="sidebar-link active">
+                <i class="fas fa-fingerprint"></i>
+                <span>智能确权</span>
+            </a>
+            <a href="dynamic-valuation.html" class="sidebar-link">
+                <i class="fas fa-chart-line"></i>
+                <span>动态估值</span>
+            </a>
+            <a href="cross-chain-trade.html" class="sidebar-link">
+                <i class="fas fa-exchange-alt"></i>
+                <span>跨链交易</span>
+            </a>
+            <a href="institutional-custody.html" class="sidebar-link">
+                <i class="fas fa-shield-alt"></i>
+                <span>机构托管</span>
+            </a>
+            <a href="ai-economy.html" class="sidebar-link">
+                <i class="fas fa-robot"></i>
+                <span>AI自治经济</span>
+            </a>
+        </div>
+    </div>
+    
+    <!-- 主内容区 -->
+    <div class="container">
+        <div class="system-header">
+            <div class="system-identity">
+                <div class="solution-badge">区块链优秀解决方案</div>
+                <h1 class="system-name">
+                    智能确权系统
+                    <span class="module">区块链指纹验证与资产认证技术</span>
+                </h1>
+                <p class="system-code">ID: SMART-OWNERSHIP-2025</p>
+            </div>
+            <div class="system-status">
+                <div class="version-tag">v1.0</div>
+                <div class="status-indicator">
+                    <div class="pulse-dot"></div>
+                    <span>运行中</span>
+                </div>
+            </div>
+            <div class="particles-header" id="particles-header"></div>
+        </div>
+        
+        <div class="ownership-container">
+            <!-- 实时数据面板 -->
+            <div class="real-time-panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">实时确权数据</h2>
+                    <button class="refresh-btn" id="refresh-btn">
+                        <i class="fas fa-sync-alt"></i> 刷新
+                    </button>
+                </div>
+                <div class="real-time-stats">
+                    <div class="real-time-stat">
+                        <div class="real-time-value" id="total-assets">2,457</div>
+                        <div class="real-time-label">确权资产总数</div>
+                    </div>
+                    <div class="real-time-stat">
+                        <div class="real-time-value" id="verified-assets">2,210</div>
+                        <div class="real-time-label">已验证资产</div>
+                    </div>
+                    <div class="real-time-stat">
+                        <div class="real-time-value" id="pending-assets">247</div>
+                        <div class="real-time-label">待验证资产</div>
+                    </div>
+                    <div class="real-time-stat">
+                        <div class="real-time-value" id="today-verified">89</div>
+                        <div class="real-time-label">今日验证</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 功能卡片 -->
+            <div class="feature-cards">
+                <div class="feature-card">
+                    <div class="card-icon">
+                        <i class="fas fa-upload"></i>
+                    </div>
+                    <div class="card-title">资产上传</div>
+                    <div class="card-description">
+                        支持多种格式的资产文件上传，自动生成区块链指纹，确保资产唯一性
+                    </div>
+                    <a href="#" class="card-action" id="upload-btn">
+                        <i class="fas fa-arrow-right"></i> 立即上传
+                    </a>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="card-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="card-title">资产验证</div>
+                    <div class="card-description">
+                        通过区块链指纹快速验证资产真伪，提供完整的验证报告和历史记录
+                    </div>
+                    <a href="#" class="card-action" id="verify-btn">
+                        <i class="fas fa-arrow-right"></i> 开始验证
+                    </a>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="card-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <div class="card-title">操作记录</div>
+                    <div class="card-description">
+                        完整的资产操作历史记录，支持按时间、类型、状态等多种方式查询
+                    </div>
+                    <a href="history.html" class="card-action">
+                        <i class="fas fa-arrow-right"></i> 查看记录
+                    </a>
+                </div>
+            </div>
+            
+            <!-- 交互式验证表单 -->
+            <div class="verification-form">
+                <div class="panel-header">
+                    <h2 class="panel-title">资产验证</h2>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>资产ID或哈希值</label>
+                        <input type="text" id="asset-id" placeholder="输入资产ID或哈希值">
+                    </div>
+                    <div class="form-group">
+                        <label>验证类型</label>
+                        <select id="verify-type" style="width: 100%; padding: 12px 15px; background: rgba(10, 14, 23, 0.5); border: 1px solid var(--dark-border); border-radius: 8px; color: var(--text-light);">
+                            <option value="id">资产ID验证</option>
+                            <option value="hash">哈希值验证</option>
+                            <option value="owner">所有者验证</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="upload-area" id="upload-area">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="upload-text">拖拽文件到此处或点击上传</div>
+                    <div class="upload-hint">支持 JPG, PNG, PDF, MP4 等格式</div>
+                    <input type="file" class="file-input" id="file-input" accept="image/*,video/*,.pdf">
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn btn-primary" id="verify-asset">
+                        <i class="fas fa-search"></i> 立即验证
+                    </button>
+                    <button class="btn btn-secondary" id="clear-form">
+                        <i class="fas fa-trash"></i> 清空表单
+                    </button>
+                </div>
+                
+                <div class="verification-result" id="verification-result">
+                    <div class="result-header">
+                        <i class="fas fa-check-circle result-icon"></i>
+                        <div class="result-title">资产验证结果</div>
+                    </div>
+                    <div class="result-details">
+                        <div class="detail-item">
+                            <div class="detail-label">资产ID</div>
+                            <div class="detail-value" id="result-id">-</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">所有者</div>
+                            <div class="detail-value" id="result-owner">-</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">确权时间</div>
+                            <div class="detail-value" id="result-time">-</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">区块高度</div>
+                            <div class="detail-value" id="result-block">-</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">交易哈希</div>
+                            <div class="detail-value" id="result-hash">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 历史记录 -->
+            <div class="real-time-panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">验证历史</h2>
+                    <button class="refresh-btn" id="refresh-history">
+                        <i class="fas fa-sync-alt"></i> 刷新
+                    </button>
+                </div>
+                <div class="history-list" id="history-list">
+                    <!-- 动态加载历史记录 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 创建粒子背景
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                particle.style.cssText = `
+                    position: absolute;
+                    border-radius: 50%;
+                    width: ${Math.random() * 6 + 3}px;
+                    height: ${Math.random() * 6 + 3}px;
+                    left: ${Math.random() * 100}%;
+                    top: ${Math.random() * 100}%;
+                    background: ${['var(--primary)', 'var(--secondary)', 'var(--success)'][Math.floor(Math.random() * 3)]};
+                    opacity: 0.28;
+                    animation: float ${10 + Math.random() * 20}s infinite linear ${Math.random()}s;
+                    pointer-events: none;
+                `;
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // 创建头部粒子
+        function createHeaderParticles() {
+            const container = document.getElementById('particles-header');
+            if (!container) return;
+            container.innerHTML = '';
+            const count = 18;
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('div');
+                p.style.cssText = `
+                    position: absolute;
+                    width: ${Math.random() * 6 + 3}px;
+                    height: ${Math.random() * 6 + 3}px;
+                    left: ${Math.random() * 90}%;
+                    top: ${Math.random() * 90}%;
+                    background: linear-gradient(135deg, #00c6ff, #10b981);
+                    opacity: 0.18;
+                    border-radius: 50%;
+                    animation: headerFloat ${3 + Math.random() * 3}s infinite ease-in-out ${Math.random()}s;
+                    pointer-events: none;
+                `;
+                container.appendChild(p);
+            }
+        }
+
+        // 实时数据模拟
+        let realTimeData = {
+            totalAssets: 2457,
+            verifiedAssets: 2210,
+            pendingAssets: 247,
+            todayVerified: 89
+        };
+
+        function updateRealTimeData() {
+            // 模拟数据变化
+            realTimeData.todayVerified += Math.floor(Math.random() * 5) - 2;
+            realTimeData.verifiedAssets += Math.floor(Math.random() * 3);
+            realTimeData.pendingAssets = Math.max(0, realTimeData.pendingAssets - Math.floor(Math.random() * 3));
+            realTimeData.totalAssets = realTimeData.verifiedAssets + realTimeData.pendingAssets;
+
+            // 更新显示
+            document.getElementById('total-assets').textContent = realTimeData.totalAssets.toLocaleString();
+            document.getElementById('verified-assets').textContent = realTimeData.verifiedAssets.toLocaleString();
+            document.getElementById('pending-assets').textContent = realTimeData.pendingAssets.toLocaleString();
+            document.getElementById('today-verified').textContent = realTimeData.todayVerified;
+        }
+
+        // 文件上传处理
+        function handleFileUpload(file) {
+            if (file) {
+                const uploadArea = document.getElementById('upload-area');
+                uploadArea.innerHTML = `
+                    <div class="upload-icon">
+                        <i class="fas fa-file-check"></i>
+                    </div>
+                    <div class="upload-text">已选择文件: ${file.name}</div>
+                    <div class="upload-hint">大小: ${(file.size / 1024 / 1024).toFixed(2)} MB</div>
+                `;
+            }
+        }
+
+        // 验证资产
+        function verifyAsset() {
+            const assetId = document.getElementById('asset-id').value.trim();
+            const verifyBtn = document.getElementById('verify-asset');
+            const resultContainer = document.getElementById('verification-result');
+            
+            if (!assetId) {
+                alert('请输入资产ID或哈希值');
+                return;
+            }
+            
+            // 显示加载状态
+            verifyBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 验证中...';
+            verifyBtn.disabled = true;
+            
+            // 模拟API调用
+            setTimeout(() => {
+                const isValid = Math.random() > 0.3;
+                const response = {
+                    valid: isValid,
+                    asset: {
+                        id: assetId,
+                        owner: `用户${Math.floor(Math.random() * 1000)}`,
+                        timestamp: new Date().toLocaleString('zh-CN'),
+                        blockHeight: Math.floor(Math.random() * 1000000),
+                        hash: '0x' + Math.random().toString(16).substr(2, 64)
+                    }
+                };
+                
+                // 更新UI
+                verifyBtn.innerHTML = '<i class="fas fa-search"></i> 立即验证';
+                verifyBtn.disabled = false;
+                
+                // 显示结果
+                resultContainer.className = 'verification-result';
+                resultContainer.classList.add(response.valid ? 'valid' : 'invalid');
+                
+                document.getElementById('result-id').textContent = response.asset.id;
+                document.getElementById('result-owner').textContent = response.asset.owner;
+                document.getElementById('result-time').textContent = response.asset.timestamp;
+                document.getElementById('result-block').textContent = response.asset.blockHeight;
+                document.getElementById('result-hash').textContent = response.asset.hash;
+                
+                const resultIcon = resultContainer.querySelector('.result-icon');
+                const resultTitle = resultContainer.querySelector('.result-title');
+                
+                if (response.valid) {
+                    resultIcon.className = 'fas fa-check-circle result-icon';
+                    resultIcon.style.color = '#48bb78';
+                    resultTitle.textContent = '资产验证成功';
+                } else {
+                    resultIcon.className = 'fas fa-times-circle result-icon';
+                    resultIcon.style.color = '#f53f3f';
+                    resultTitle.textContent = '资产验证失败';
+                }
+                
+                // 添加到历史记录
+                addToHistory({
+                    date: response.asset.timestamp,
+                    action: `资产验证 (${assetId.substring(0, 12)}...)`,
+                    status: response.valid ? 'success' : 'failed'
+                });
+                
+                // 更新实时数据
+                if (response.valid) {
+                    realTimeData.todayVerified++;
+                    realTimeData.verifiedAssets++;
+                    realTimeData.pendingAssets = Math.max(0, realTimeData.pendingAssets - 1);
+                }
+                updateRealTimeData();
+            }, 2000);
+        }
+
+        // 历史记录管理
+        function addToHistory(record) {
+            const historyList = document.getElementById('history-list');
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            historyItem.style.animation = 'fadeIn 0.5s ease-out';
+            historyItem.innerHTML = `
+                <div class="item-date">${record.date}</div>
+                <div class="item-action">${record.action}</div>
+                <div class="item-status ${record.status}">
+                    ${record.status === 'success' ? '成功' : '失败'}
+                </div>
+            `;
+            historyList.insertBefore(historyItem, historyList.firstChild);
+            
+            // 限制历史记录数量
+            if (historyList.children.length > 10) {
+                historyList.removeChild(historyList.lastChild);
+            }
+        }
+
+        // 初始加载历史记录
+        function loadHistory() {
+            const history = [
+                { date: '2023-07-20 14:35', action: '资产验证 (ID: AC-2023072001)', status: 'success' },
+                { date: '2023-07-19 16:45', action: '新资产确权 (NFT-789)', status: 'success' },
+                { date: '2023-07-18 09:15', action: '资产转移验证', status: 'failed' },
+                { date: '2023-07-17 13:20', action: '资产上传 (IMG-20230717)', status: 'success' },
+                { date: '2023-07-16 11:30', action: '批量验证 (PDF-20230716)', status: 'success' }
+            ];
+            
+            const historyList = document.getElementById('history-list');
+            historyList.innerHTML = '';
+            history.forEach(item => addToHistory(item));
+        }
+
+        // 事件绑定
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            createHeaderParticles();
+            updateRealTimeData();
+            loadHistory();
+            
+            // 定时更新数据
+            setInterval(updateRealTimeData, 5000);
+            
+            // 按钮事件
+            document.getElementById('verify-asset').addEventListener('click', verifyAsset);
+            document.getElementById('refresh-btn').addEventListener('click', updateRealTimeData);
+            document.getElementById('refresh-history').addEventListener('click', loadHistory);
+            document.getElementById('clear-form').addEventListener('click', function() {
+                document.getElementById('asset-id').value = '';
+                document.getElementById('verify-type').value = 'id';
+                document.getElementById('verification-result').style.display = 'none';
+                document.getElementById('upload-area').innerHTML = `
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="upload-text">拖拽文件到此处或点击上传</div>
+                    <div class="upload-hint">支持 JPG, PNG, PDF, MP4 等格式</div>
+                    <input type="file" class="file-input" id="file-input" accept="image/*,video/*,.pdf">
+                `;
+            });
+            
+            // 文件上传
+            document.getElementById('file-input').addEventListener('change', function(e) {
+                handleFileUpload(e.target.files[0]);
+            });
+            
+            // 拖拽上传
+            const uploadArea = document.getElementById('upload-area');
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            
+            uploadArea.addEventListener('dragleave', function() {
+                uploadArea.classList.remove('dragover');
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                handleFileUpload(e.dataTransfer.files[0]);
+            });
+            
+            // 功能卡片点击
+            document.getElementById('upload-btn').addEventListener('click', function() {
+                document.getElementById('file-input').click();
+            });
+            
+            document.getElementById('verify-btn').addEventListener('click', function() {
+                document.getElementById('asset-id').focus();
+            });
+            
+            // 通知计数器动画
+            let notificationCount = 3;
+            setInterval(() => {
+                if (Math.random() > 0.8) {
+                    notificationCount++;
+                    document.getElementById('notification-count').textContent = notificationCount;
+                }
+            }, 10000);
+        });
+    </script>
+</body>
+</html>

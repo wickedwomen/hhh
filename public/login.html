@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 - 资链通</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #00c6ff;
+      --primary-dark: #0072ff;
+      --secondary: #6a11cb;
+      --success: #00f2c3;
+      --warning: #f6d365;
+      --danger: #ff416c;
+      --dark-bg: #0a0e17;
+      --dark-card: #161e2e;
+      --dark-border: #22304a;
+      --text-light: #e6f1ff;
+      --text-gray: #8ca0c7;
+      --card-radius: 22px;
+      --transition: all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+      --card-shadow: 0 8px 32px 0 rgba(0,198,255,0.10), 0 1.5px 8px 0 rgba(0,0,0,0.10);
+    }
+    :root.light-theme {
+      --dark-bg: #f5f7fa;
+      --dark-card: #ffffff;
+      --dark-border: #e1e8ed;
+      --text-light: #2d3748;
+      --text-gray: #718096;
+      --card-shadow: 0 8px 32px 0 rgba(0,0,0,0.05), 0 1.5px 8px 0 rgba(0,0,0,0.03);
+    }
+
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Inter','Segoe UI','Microsoft YaHei',Arial,sans-serif;background:var(--dark-bg);color:var(--text-light);height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:background-color .5s}
+    body::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(circle at 10% 20%,rgba(0,198,255,.13) 0%,transparent 30%),radial-gradient(circle at 90% 80%,rgba(106,17,203,.10) 0%,transparent 35%);z-index:-1}
+    
+    /* 粒子容器和连接线 */
+    #particles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(0,198,255,0.6) 100%);
+      box-shadow: 0 0 15px rgba(0,198,255,0.5);
+      will-change: transform;
+    }
+    
+    .particle-connection {
+      position: absolute;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      transform-origin: 0 0;
+      opacity: 0.1;
+      pointer-events: none;
+      will-change: opacity;
+    }
+    
+    .login-card{
+      background:var(--dark-card);
+      border:1.5px solid var(--dark-border);
+      border-radius:var(--card-radius);
+      box-shadow:var(--card-shadow);
+      padding:48px 60px;
+      width:100%;
+      max-width:420px;
+      position:relative;
+      backdrop-filter:blur(14px);
+      z-index:1;
+      transition: var(--transition);
+      overflow: hidden;
+    }
+    
+    /* 装饰性元素 */
+    .login-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:5px;background:linear-gradient(to right,var(--primary),var(--secondary))}
+    .login-card::after{
+      content:'';
+      position:absolute;
+      top:-20%;
+      right:-20%;
+      width:60%;
+      height:60%;
+      background:radial-gradient(circle, rgba(0,198,255,0.1) 0%, rgba(106,17,203,0) 70%);
+      border-radius:50%;
+      z-index:-1;
+      filter: blur(10px);
+      animation: float 15s infinite ease-in-out;
+    }
+    
+    .logo-center{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:40px}
+    .logo-center i{font-size:36px;color:var(--primary);transition: var(--transition);animation: pulse 3s infinite;}
+    .logo-center span{font-size:26px;font-weight:800;background:linear-gradient(90deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    
+    .form-group{margin-bottom:24px;position:relative;}
+    .form-group label{display:block;margin-bottom:8px;font-size:15px;color:var(--text-gray)}
+    .form-control{
+      width:100%;
+      padding:14px 18px;
+      padding-right: 48px;
+      border-radius:10px;
+      border:1.5px solid var(--dark-border);
+      background:var(--dark-card);
+      color:var(--text-light);
+      font-size:16px;
+      transition:var(--transition)
+    }
+    .form-control:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(0,198,255,.15);transform: translateY(-2px);}
+    .form-control.error {
+      border-color: var(--danger);
+    }
+    .form-control.success {
+      border-color: var(--success);
+    }
+    
+    .form-icon {
+      position: absolute;
+      right: 16px;
+      top: 42px;
+      color: var(--text-gray);
+      transition: var(--transition);
+    }
+    .form-control:focus + .form-icon {
+      color: var(--primary);
+      transform: rotate(15deg);
+    }
+    
+    .toggle-password {
+      position: absolute;
+      right: 16px;
+      top: 42px;
+      color: var(--text-gray);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .toggle-password:hover {
+      color: var(--primary);
+      transform: scale(1.1);
+    }
+    
+    .form-message {
+      margin-top: 6px;
+      font-size: 13px;
+      height: 16px;
+      color: var(--danger);
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .form-message.show {
+      display: block;
+    }
+    
+    .form-options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+    
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--text-gray);
+      transition: var(--transition);
+    }
+    .remember-me:hover {
+      color: var(--primary);
+    }
+    
+    .custom-checkbox {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1.5px solid var(--dark-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+    .custom-checkbox.checked {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      animation: checkPulse 0.3s ease;
+    }
+    .custom-checkbox i {
+      font-size: 12px;
+      color: white;
+      display: none;
+    }
+    .custom-checkbox.checked i {
+      display: block;
+    }
+    
+    .forgot-link {
+      color: var(--primary);
+      text-decoration: none;
+      transition: var(--transition);
+      position: relative;
+    }
+    .forgot-link::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 1px;
+      bottom: -2px;
+      left: 0;
+      background-color: var(--primary);
+      transition: width 0.3s ease;
+    }
+    .forgot-link:hover::after {
+      width: 100%;
+    }
+    
+    .btn-primary{
+      width:100%;
+      padding:16px;
+      border:none;
+      border-radius:10px;
+      background:linear-gradient(135deg,var(--primary),var(--secondary));
+      color:#fff;
+      font-size:16px;
+      font-weight:600;
+      cursor:pointer;
+      transition:var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.3) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: rotate(30deg);
+      animation: shine 3s infinite;
+    }
+    .btn-primary:hover:not(.loading){
+      transform:translateY(-2px);
+      box-shadow:0 4px 16px rgba(0,198,255,.28)
+    }
+    .btn-primary.loading {
+      opacity: 0.8;
+      cursor: not-allowed;
+    }
+    .btn-primary.loading i {
+      animation: spin 1s linear infinite;
+    }
+    
+    .theme-toggle{
+      position:absolute;
+      top:16px;
+      right:16px;
+      width:42px;
+      height:42px;
+      border-radius:50%;
+      background:var(--dark-card);
+      border:1.5px solid var(--dark-border);
+      color:var(--text-gray);
+      font-size:20px;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      transition:var(--transition);
+      z-index:2;
+    }
+    .theme-toggle:hover{
+      color:var(--primary);
+      border-color:var(--primary);
+      transform: rotate(30deg) scale(1.1);
+    }
+    
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 30px 0;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background-color: var(--dark-border);
+      position: relative;
+    }
+    .divider::before::after, .divider::after::before {
+      content: '';
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: var(--primary);
+      top: -2px;
+    }
+    .divider::before::after {
+      left: 0;
+    }
+    .divider::after::before {
+      right: 0;
+    }
+    .divider span {
+      padding: 0 16px;
+      font-size: 14px;
+      color: var(--text-gray);
+      position: relative;
+      z-index: 1;
+    }
+    
+    .social-login {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+    .social-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--dark-border);
+      background: var(--dark-card);
+      color: var(--text-gray);
+      font-size: 20px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .social-btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,198,255,0.1);
+      transform: scale(0);
+      border-radius: 50%;
+      transition: transform 0.5s ease;
+    }
+    .social-btn:hover::after {
+      transform: scale(2);
+    }
+    .social-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-2px);
+    }
+    
+    .link-text{
+      margin-top:20px;
+      text-align:center;
+      font-size:14px;
+      color:var(--text-gray)
+    }
+    .link-text a{
+      color:var(--primary);
+      text-decoration:none;
+      transition: var(--transition);
+      position: relative;
+    }
+    .link-text a::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 1px;
+      bottom: -2px;
+      left: 0;
+      background-color: var(--primary);
+      transition: width 0.3s ease;
+    }
+    .link-text a:hover::after {
+      width: 100%;
+    }
+    
+    .alert {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      padding: 16px 24px;
+      border-radius: 8px;
+      background-color: var(--dark-card);
+      border-left: 4px solid;
+      box-shadow: var(--card-shadow);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.3s ease;
+    }
+    .alert.show {
+      transform: translateX(-50%) translateY(0);
+      animation: slideIn 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .alert.success {
+      border-color: var(--success);
+    }
+    .alert.error {
+      border-color: var(--danger);
+    }
+    .alert i {
+      font-size: 20px;
+    }
+    .alert.success i {
+      color: var(--success);
+    }
+    .alert.error i {
+      color: var(--danger);
+    }
+    
+    @keyframes float{
+      0%,100%{transform:translateY(0) translateX(0);}
+      25%{transform:translateY(-10px) translateX(5px);}
+      50%{transform:translateY(-5px) translateX(10px);}
+      75%{transform:translateY(-10px) translateX(-5px);}
+    }
+    
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    
+    @keyframes checkPulse {
+      0% { transform: scale(0.8); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes slideIn {
+      0% { transform: translateX(-50%) translateY(-100px); }
+      70% { transform: translateX(-50%) translateY(10px); }
+      100% { transform: translateX(-50%) translateY(0); }
+    }
+    
+    @keyframes shine {
+      0% { transform: translateX(-100%) rotate(30deg); }
+      100% { transform: translateX(100%) rotate(30deg); }
+    }
+    
+    @media(max-width:480px){
+      .login-card{padding:36px 24px}
+      .social-login {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 粒子背景容器 -->
+  <div id="particles"></div>
+
+  <!-- 主题切换 -->
+  <div class="theme-toggle" id="themeToggle">
+    <i class="fas fa-moon"></i>
+  </div>
+
+  <!-- 提示框 -->
+  <div class="alert" id="alert">
+    <i class="fas fa-check-circle"></i>
+    <span id="alertMessage">操作成功</span>
+  </div>
+
+  <!-- 登录卡片 -->
+  <div class="login-card">
+    <div class="logo-center">
+      <i class="fas fa-link"></i>
+      <span>资链通</span>
+    </div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="username">机构账号</label>
+        <input type="text" id="username" class="form-control" placeholder="请输入账号" required>
+        <i class="fas fa-user form-icon"></i>
+        <div class="form-message" id="usernameMessage">请输入有效的机构账号</div>
+      </div>
+      
+      <div class="form-group">
+        <label for="password">密码</label>
+        <input type="password" id="password" class="form-control" placeholder="请输入密码" required>
+        <i class="fas fa-eye-slash toggle-password" id="togglePassword"></i>
+        <div class="form-message" id="passwordMessage">密码长度不能少于6位</div>
+      </div>
+      
+      <div class="form-options">
+        <label class="remember-me" id="rememberMe">
+          <div class="custom-checkbox">
+            <i class="fas fa-check"></i>
+          </div>
+          <span>记住我</span>
+        </label>
+        <a href="#" class="forgot-link">忘记密码？</a>
+      </div>
+      
+      <button type="submit" class="btn-primary" id="loginBtn">
+        <span>登录</span>
+        <i class="fas fa-spinner" style="display: none;"></i>
+      </button>
+    </form>
+    
+    <div class="divider">
+      <span>其他登录方式</span>
+    </div>
+    
+    <div class="social-login">
+      <button class="social-btn" id="wechatLogin">
+        <i class="fab fa-weixin"></i>
+      </button>
+      <button class="social-btn" id="qqLogin">
+        <i class="fab fa-qq"></i>
+      </button>
+      <button class="social-btn" id="enterpriseLogin">
+        <i class="fas fa-building"></i>
+      </button>
+    </div>
+    
+    <div class="link-text">
+      还没有账号？<a href="#">立即注册</a>
+    </div>
+    <!-- 在现有登录流程基础上添加双因素认证 -->
+    <div class="two-factor-auth" id="two-factor-auth" style="display:none;">
+        <h3>双因素认证</h3>
+        <p>请输入您收到的验证码</p>
+        <input type="text" class="form-control" id="auth-code" placeholder="6位数字验证码">
+        <div class="auth-actions">
+            <button class="btn" id="verify-code">验证</button>
+            <button class="btn secondary" id="resend-code">重新发送</button>
+        </div>
+    </div>
+  </div>
+
+  <script>
+    /* 增强版粒子背景 - 带连接线和交互效果 */
+    class ParticleBackground {
+      constructor() {
+        this.container = document.getElementById('particles');
+        this.particles = [];
+        this.connections = [];
+        this.particleCount = window.innerWidth < 768 ? 25 : 50;
+        this.maxDistance = 150;
+        this.mouse = { x: null, y: null, radius: 100 };
+        
+        this.init();
+        this.setupEventListeners();
+      }
+      
+      init() {
+        // 清除现有内容
+        this.container.innerHTML = '';
+        this.particles = [];
+        this.connections = [];
+        
+        // 创建粒子
+        for (let i = 0; i < this.particleCount; i++) {
+          const particle = this.createParticle();
+          this.particles.push(particle);
+          this.container.appendChild(particle.element);
+        }
+        
+        // 动画循环
+        this.animate();
+      }
+      
+      createParticle() {
+        const element = document.createElement('div');
+        element.classList.add('particle');
+        
+        const size = Math.random() * 4 + 1;
+        const x = Math.random() * this.container.offsetWidth;
+        const y = Math.random() * this.container.offsetHeight;
+        const speedX = (Math.random() - 0.5) * 0.5;
+        const speedY = (Math.random() - 0.5) * 0.5;
+        
+        // 随机选择蓝色或紫色系
+        const hue = Math.random() > 0.5 ? 
+          Math.random() * 60 + 180 : // 蓝色系
+          Math.random() * 40 + 280; // 紫色系
+          
+        element.style.width = `${size}px`;
+        element.style.height = `${size}px`;
+        element.style.left = `${x}px`;
+        element.style.top = `${y}px`;
+        element.style.background = `radial-gradient(circle, rgba(255,255,255,0.8) 0%, hsl(${hue}, 100%, 60%) 100%)`;
+        
+        return {
+          element,
+          x,
+          y,
+          size,
+          speedX,
+          speedY,
+          hue
+        };
+      }
+      
+      createConnection(p1, p2) {
+        const connection = document.createElement('div');
+        connection.classList.add('particle-connection');
+        this.container.appendChild(connection);
+        this.connections.push({
+          element: connection,
+          p1,
+          p2
+        });
+        return connection;
+      }
+      
+      updateConnections() {
+        // 清除现有连接线
+        this.connections.forEach(conn => {
+          conn.element.remove();
+        });
+        this.connections = [];
+        
+        // 检测粒子间距离并创建连接线
+        for (let i = 0; i < this.particles.length; i++) {
+          for (let j = i + 1; j < this.particles.length; j++) {
+            const p1 = this.particles[i];
+            const p2 = this.particles[j];
+            const dx = p1.x - p2.x;
+            const dy = p1.y - p2.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            if (distance < this.maxDistance) {
+              const connection = this.createConnection(p1, p2);
+              const length = distance;
+              const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+              
+              connection.style.width = `${length}px`;
+              connection.style.height = '1px';
+              connection.style.left = `${p2.x}px`;
+              connection.style.top = `${p2.y}px`;
+              connection.style.transform = `rotate(${angle}deg)`;
+              connection.style.opacity = 1 - distance / this.maxDistance;
+            }
+          }
+          
+          // 鼠标与粒子的交互
+          if (this.mouse.x !== null) {
+            const p = this.particles[i];
+            const dx = p.x - this.mouse.x;
+            const dy = p.y - this.mouse.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            if (distance < this.mouse.radius) {
+              const force = (this.mouse.radius - distance) / this.mouse.radius;
+              const angle = Math.atan2(dy, dx);
+              p.x += Math.cos(angle) * force * -2;
+              p.y += Math.sin(angle) * force * -2;
+            }
+          }
+        }
+      }
+      
+      updateParticles() {
+        this.particles.forEach(particle => {
+          // 更新位置
+          particle.x += particle.speedX;
+          particle.y += particle.speedY;
+          
+          // 边界检测
+          if (particle.x < 0 || particle.x > this.container.offsetWidth) {
+            particle.speedX *= -1;
+          }
+          if (particle.y < 0 || particle.y > this.container.offsetHeight) {
+            particle.speedY *= -1;
+          }
+          
+          // 更新DOM位置
+          particle.element.style.left = `${particle.x}px`;
+          particle.element.style.top = `${particle.y}px`;
+        });
+      }
+      
+      animate() {
+        this.updateParticles();
+        this.updateConnections();
+        requestAnimationFrame(() => this.animate());
+      }
+      
+      setupEventListeners() {
+        // 鼠标移动交互
+        window.addEventListener('mousemove', (e) => {
+          this.mouse.x = e.clientX;
+          this.mouse.y = e.clientY;
+        });
+        
+        // 鼠标离开
+        window.addEventListener('mouseleave', () => {
+          this.mouse.x = null;
+          this.mouse.y = null;
+        });
+        
+        // 窗口大小变化时重新初始化
+        window.addEventListener('resize', () => {
+          this.particleCount = window.innerWidth < 768 ? 25 : 50;
+          this.init();
+        });
+      }
+    }
+    
+    // 初始化粒子背景
+    document.addEventListener('DOMContentLoaded', () => {
+      new ParticleBackground();
+    });
+    
+    /* 主题切换 */
+    const toggle = document.getElementById('themeToggle');
+    
+    // 检查本地存储的主题偏好
+    function initTheme() {
+      const savedTheme = localStorage.getItem('theme');
+      const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+      
+      if (savedTheme === 'light' || (!savedTheme && prefersLight)) {
+        document.documentElement.classList.add('light-theme');
+        toggle.querySelector('i').className = 'fas fa-sun';
+      } else {
+        document.documentElement.classList.remove('light-theme');
+        toggle.querySelector('i').className = 'fas fa-moon';
+      }
+    }
+    
+    toggle.addEventListener('click', () => {
+      document.documentElement.classList.toggle('light-theme');
+      const isLight = document.documentElement.classList.contains('light-theme');
+      toggle.querySelector('i').className = isLight ? 'fas fa-sun' : 'fas fa-moon';
+      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    });
+    
+    // 初始化主题
+    initTheme();
+    
+    /* 密码显示/隐藏切换 */
+    const passwordInput = document.getElementById('password');
+    const togglePassword = document.getElementById('togglePassword');
+    
+    togglePassword.addEventListener('click', () => {
+      const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+      passwordInput.setAttribute('type', type);
+      togglePassword.className = type === 'password' ? 'fas fa-eye-slash toggle-password' : 'fas fa-eye toggle-password';
+    });
+    
+    /* 记住我 checkbox */
+    const rememberMe = document.getElementById('rememberMe');
+    const customCheckbox = rememberMe.querySelector('.custom-checkbox');
+    
+    rememberMe.addEventListener('click', () => {
+      customCheckbox.classList.toggle('checked');
+    });
+    
+    /* 表单验证 */
+    const loginForm = document.getElementById('loginForm');
+    const usernameInput = document.getElementById('username');
+    const usernameMessage = document.getElementById('usernameMessage');
+    const passwordMessage = document.getElementById('passwordMessage');
+    const loginBtn = document.getElementById('loginBtn');
+    const alert = document.getElementById('alert');
+    const alertMessage = document.getElementById('alertMessage');
+    
+    // 显示提示信息
+    function showAlert(message, isError = false) {
+      alertMessage.textContent = message;
+      alert.className = 'alert ' + (isError ? 'error' : 'success');
+      alert.classList.add('show');
+      
+      setTimeout(() => {
+        alert.classList.remove('show');
+      }, 3000);
+    }
+    
+    // 验证用户名
+    function validateUsername() {
+      const value = usernameInput.value.trim();
+      if (value.length < 3) {
+        usernameInput.classList.add('error');
+        usernameInput.classList.remove('success');
+        usernameMessage.textContent = '账号长度不能少于3位';
+        usernameMessage.classList.add('show');
+        return false;
+      }
+      
+      usernameInput.classList.remove('error');
+      usernameInput.classList.add('success');
+      usernameMessage.classList.remove('show');
+      return true;
+    }
+    
+    // 验证密码
+    function validatePassword() {
+      const value = passwordInput.value;
+      if (value.length < 6) {
+        passwordInput.classList.add('error');
+        passwordInput.classList.remove('success');
+        passwordMessage.textContent = '密码长度不能少于6位';
+        passwordMessage.classList.add('show');
+        return false;
+      }
+      
+      passwordInput.classList.remove('error');
+      passwordInput.classList.add('success');
+      passwordMessage.classList.remove('show');
+      return true;
+    }
+    
+    // 输入时验证
+    usernameInput.addEventListener('blur', validateUsername);
+    passwordInput.addEventListener('blur', validatePassword);
+    
+    usernameInput.addEventListener('input', () => {
+      if (usernameInput.classList.contains('error')) {
+        validateUsername();
+      }
+    });
+    
+    passwordInput.addEventListener('input', () => {
+      if (passwordInput.classList.contains('error')) {
+        validatePassword();
+      }
+    });
+    
+    /* 表单提交处理 */
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      // 验证表单
+      const isUsernameValid = validateUsername();
+      const isPasswordValid = validatePassword();
+      
+      if (!isUsernameValid || !isPasswordValid) {
+        return;
+      }
+      
+      // 显示加载状态
+      loginBtn.classList.add('loading');
+      loginBtn.querySelector('span').textContent = '登录中';
+      loginBtn.querySelector('i').style.display = 'inline-block';
+      
+      try {
+        // 模拟登录请求
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        
+        // 模拟登录成功
+        showAlert('登录成功，正在跳转...');
+        
+        // 记住登录状态（实际应用中会使用cookie或token）
+        if (customCheckbox.classList.contains('checked')) {
+          localStorage.setItem('rememberedUser', usernameInput.value);
+        } else {
+          localStorage.removeItem('rememberedUser');
+        }
+        
+        // 跳转到主页面
+        setTimeout(() => {
+          window.location.href = 'main.html';
+        }, 1000);
+        
+      } catch (error) {
+        // 模拟登录失败
+        showAlert('登录失败，请检查账号密码', true);
+      } finally {
+        // 恢复按钮状态
+        loginBtn.classList.remove('loading');
+        loginBtn.querySelector('span').textContent = '登录';
+        loginBtn.querySelector('i').style.display = 'none';
+      }
+    });
+    
+    /* 社交登录 */
+    document.getElementById('wechatLogin').addEventListener('click', () => {
+      showAlert('微信登录功能开发中', true);
+    });
+    
+    document.getElementById('qqLogin').addEventListener('click', () => {
+      showAlert('QQ登录功能开发中', true);
+    });
+    
+    document.getElementById('enterpriseLogin').addEventListener('click', () => {
+      showAlert('企业登录功能开发中', true);
+    });
+    
+    /* 初始化 - 填充记住的用户名 */
+    window.addEventListener('DOMContentLoaded', () => {
+      const rememberedUser = localStorage.getItem('rememberedUser');
+      if (rememberedUser) {
+        usernameInput.value = rememberedUser;
+        customCheckbox.classList.add('checked');
+      }
+    });
+  </script>
+</body>
+</html>

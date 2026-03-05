@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>账户设置 - 资链通系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00c6ff;
+            --primary-dark: #0072ff;
+            --secondary: #6a11cb;
+            --success: #00f2c3;
+            --warning: #f6d365;
+            --danger: #ff416c;
+            --dark-bg: #0a0e17;
+            --dark-card: #161e2e;
+            --dark-border: #22304a;
+            --text-light: #e6f1ff;
+            --text-gray: #8ca0c7;
+            --card-radius: 22px;
+            --transition: all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+            --card-shadow: 0 8px 32px 0 rgba(0,198,255,0.10), 0 1.5px 8px 0 rgba(0,0,0,0.10);
+        }
+
+        :root.light-theme {
+            --dark-bg: #f5f7fa;
+            --dark-card: #ffffff;
+            --dark-border: #e1e8ed;
+            --text-light: #2d3748;
+            --text-gray: #718096;
+            --card-shadow: 0 8px 32px 0 rgba(0,0,0,0.05), 0 1.5px 8px 0 rgba(0,0,0,0.03);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-light);
+            line-height: 1.7;
+            letter-spacing: 0.01em;
+            overflow-x: hidden;
+            position: relative;
+            transition: background-color 0.5s ease;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 10% 20%, rgba(0, 198, 255, 0.13) 0%, transparent 30%),
+                        radial-gradient(circle at 90% 80%, rgba(106, 17, 203, 0.10) 0%, transparent 35%);
+            z-index: -1;
+        }
+
+        .light-theme .top-bar {
+            background: rgba(245, 247, 250, 0.95);
+        }
+
+        /* 顶部导航栏 */
+        .top-bar {
+            height: 70px;
+            background: rgba(10, 14, 23, 0.92);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 38px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            border-bottom: 1.5px solid var(--dark-border);
+            box-shadow: 0 6px 24px rgba(0, 198, 255, 0.08);
+            backdrop-filter: blur(14px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .logo-icon {
+            font-size: 32px;
+            color: var(--primary);
+        }
+
+        .logo-text {
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1.5px;
+        }
+
+        .nav-items {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-item {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--dark-card);
+            border: 1.5px solid var(--dark-border);
+            color: var(--text-gray);
+            font-size: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .nav-item:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-2px) scale(1.06);
+        }
+
+        .theme-toggle {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--dark-card);
+            border: 1.5px solid var(--dark-border);
+            color: var(--text-gray);
+            font-size: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            color: var(--warning);
+            border-color: var(--warning);
+            transform: translateY(-2px) scale(1.06);
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -7px;
+            right: -7px;
+            background: var(--danger);
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .username {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 230px;
+            background: var(--dark-card);
+            border-radius: 14px;
+            padding: 12px 0;
+            margin-top: 18px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(12px);
+            transition: var(--transition);
+            border: 1.5px solid var(--dark-border);
+            box-shadow: 0 12px 36px rgba(0, 198, 255, 0.10);
+            z-index: 110;
+        }
+
+        .user-profile:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 24px;
+            color: var(--text-gray);
+            text-decoration: none;
+            transition: var(--transition);
+            font-size: 15px;
+            border-radius: 8px;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(0, 198, 255, 0.13);
+            color: var(--primary);
+            transform: scale(1.04);
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            bottom: 0;
+            width: 250px;
+            background: rgba(10, 14, 23, 0.90);
+            padding: 32px 0 18px 0;
+            overflow-y: auto;
+            z-index: 90;
+            transition: var(--transition);
+            border-right: 1.5px solid var(--dark-border);
+            backdrop-filter: blur(14px);
+        }
+
+        .light-theme .sidebar {
+            background: rgba(245, 247, 250, 0.95);
+        }
+
+        .sidebar-section {
+            padding: 0 22px 22px;
+            margin-bottom: 22px;
+            border-bottom: 1.5px solid var(--dark-border);
+        }
+
+        .sidebar-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-title::after {
+            content: '';
+            flex: 1;
+            height: 1.5px;
+            background: linear-gradient(to right, var(--primary), transparent);
+            margin-left: 12px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 15px 22px;
+            color: var(--text-gray);
+            text-decoration: none;
+            border-radius: 10px;
+            margin: 10px 0;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            font-size: 16px;
+        }
+
+        .sidebar-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            transform: translateX(-100%);
+            transition: var(--transition);
+        }
+
+        .sidebar-link:hover {
+            background: rgba(0, 198, 255, 0.13);
+            color: var(--primary);
+        }
+
+        .sidebar-link.active {
+            background: rgba(0, 198, 255, 0.18);
+            color: var(--primary);
+        }
+
+        .sidebar-link.active::before {
+            transform: translateX(0);
+        }
+
+        /* 主内容区 */
+        .container {
+            margin-left: 250px;
+            padding: 110px 48px 48px;
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+        
+        /* 页面头部 */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 1.5rem 2rem;
+            background: linear-gradient(135deg, #1a202cbb 0%, #2d3748cc 100%);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            color: #fff;
+            position: relative;
+            min-height: 90px;
+            border-radius: var(--card-radius);
+            margin-bottom: 2rem;
+        }
+
+        .light-theme .page-header {
+            background: linear-gradient(135deg, #edf2f7 0%, #e2e8f0 100%);
+            border-bottom: 1px solid #e2e8f0;
+            color: #2d3748;
+        }
+
+        .page-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            color: var(--text-light);
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(22, 30, 46, 0.7);
+            border: 1px solid var(--dark-border);
+            border-radius: 8px;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .back-btn:hover {
+            background: rgba(0, 198, 255, 0.15);
+            border-color: var(--primary);
+        }
+        
+        /* 通用卡片样式 */
+        .card {
+            background: var(--dark-card);
+            border-radius: var(--card-radius);
+            padding: 25px;
+            border: 1px solid var(--dark-border);
+            box-shadow: var(--card-shadow);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 36px rgba(0, 198, 255, 0.2);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--dark-border);
+        }
+        
+        .card-header i {
+            font-size: 24px;
+            color: var(--primary);
+        }
+        
+        .card-header h3 {
+            font-size: 20px;
+            color: var(--text-light);
+        }
+        
+        /* 设置项样式 */
+        .settings-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+        
+        .setting-group {
+            margin-bottom: 20px;
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--dark-border);
+        }
+        
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+        
+        .setting-info {
+            flex: 1;
+        }
+        
+        .setting-title {
+            font-size: 16px;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+        
+        .setting-desc {
+            font-size: 14px;
+            color: var(--text-gray);
+        }
+        
+        .setting-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        /* 开关样式 */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--dark-border);
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        /* 下拉选择样式 */
+        .setting-select {
+            padding: 8px 12px;
+            background: rgba(10, 14, 23, 0.5);
+            border: 1px solid var(--dark-border);
+            border-radius: 8px;
+            color: var(--text-light);
+            min-width: 150px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .setting-select:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        
+        /* 按钮样式 */
+        .action-btn {
+            padding: 8px 16px;
+            background: rgba(22, 93, 255, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            color: var(--primary);
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .save-btn {
+            padding: 12px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: block;
+            margin: 30px auto 0;
+            box-shadow: 0 4px 12px rgba(0, 198, 255, 0.3);
+        }
+        
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 198, 255, 0.4);
+        }
+        
+        /* 标签页样式 */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--dark-border);
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            position: relative;
+            color: var(--text-gray);
+            transition: var(--transition);
+            font-weight: 500;
+        }
+        
+        .tab:hover {
+            color: var(--text-light);
+        }
+        
+        .tab.active {
+            color: var(--primary);
+        }
+        
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 23, 0.9);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: var(--dark-card);
+            border-radius: var(--card-radius);
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid var(--dark-border);
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            animation: modalFadeIn 0.4s ease-out;
+        }
+
+        .light-theme .modal-content {
+            background: var(--dark-card);
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--text-gray);
+            font-size: 24px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .close-modal:hover {
+            color: var(--primary);
+            transform: rotate(90deg);
+        }
+        
+        .modal-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-gray);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(10, 14, 23, 0.5);
+            border: 1px solid var(--dark-border);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-size: 16px;
+            transition: var(--transition);
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 198, 255, 0.15);
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .submit-btn:hover {
+            opacity: 0.9;
+        }
+        
+        /* 进度条样式 */
+        .progress-container {
+            width: 100%;
+            background-color: rgba(34, 48, 74, 0.5);
+            border-radius: 12px;
+            height: 10px;
+            margin: 8px 0;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            font-size: 12px;
+            color: var(--text-gray);
+            text-align: right;
+        }
+
+        /* 设备列表样式 */
+        .devices-list {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .device-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: rgba(22, 30, 46, 0.5);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid var(--dark-border);
+            transition: var(--transition);
+        }
+
+        .device-item:hover {
+            border-color: var(--primary);
+        }
+
+        .device-info {
+            flex: 1;
+        }
+
+        .device-name {
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+
+        .device-details {
+            font-size: 13px;
+            color: var(--text-gray);
+            display: flex;
+            gap: 15px;
+        }
+
+        .device-actions button {
+            background: none;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .device-actions button:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* API密钥样式 */
+        .api-key-item {
+            background: rgba(22, 30, 46, 0.5);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--dark-border);
+        }
+
+        .api-key-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .api-key-name {
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .api-key-value {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 14px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .api-key-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* 活动日志样式 */
+        .activity-log {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            padding: 12px;
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-time {
+            color: var(--text-gray);
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .activity-description {
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .activity-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(0, 198, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+        }
+
+        /* 数据可视化卡片 */
+        .stats-card {
+            background: linear-gradient(135deg, rgba(22, 30, 46, 0.7), rgba(34, 48, 74, 0.5));
+            border-radius: var(--card-radius);
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid var(--dark-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 10px 0;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            color: var(--text-gray);
+            font-size: 14px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .container {
+                padding-left: 24px;
+                padding-right: 24px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .container {
+                padding-top: 90px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .container {
+                margin-left: 70px;
+                padding-top: 90px;
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+            
+            .sidebar-title span, 
+            .sidebar-link span {
+                display: none;
+            }
+            
+            .sidebar-link {
+                justify-content: center;
+                padding: 15px;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+                padding: 1rem;
+                min-height: auto;
+            }
+            
+            .top-bar {
+                padding: 0 16px;
+            }
+            
+            .username {
+                display: none;
+            }
+            
+            .nav-items {
+                gap: 8px;
+            }
+            
+            .nav-item, .theme-toggle {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+
+            .tabs {
+                overflow-x: auto;
+                padding-bottom: 5px;
+            }
+
+            .tab {
+                padding: 10px 16px;
+                font-size: 14px;
+                white-space: nowrap;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-header {
+                padding: 20px 16px;
+            }
+            
+            .settings-container {
+                grid-template-columns: 1fr;
+            }
+
+            .save-btn {
+                width: 100%;
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .card {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="top-bar">
+        <div class="logo">
+            <i class="fas fa-link logo-icon"></i>
+            <div class="logo-text">资链通</div>
+        </div>
+        
+        <div class="nav-items">
+            <div class="theme-toggle">
+                <i class="fas fa-moon"></i>
+            </div>
+            
+            <a class="nav-item" href="#">
+                <i class="fas fa-bell"></i>
+                <div class="notification-count">3</div>
+            </a>
+            
+            <a class="nav-item" href="settings.html">
+                <i class="fas fa-cog"></i>
+            </a>
+            
+            <div class="user-profile">
+                <div class="avatar">张</div>
+                <div class="username">张经理</div>
+                
+                <div class="dropdown-menu">
+                    <a class="dropdown-item" href="profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>个人中心</span>
+                    </a>
+                    <a class="dropdown-item" href="settings.html">
+                        <i class="fas fa-cog"></i>
+                        <span>账户设置</span>
+                    </a>
+                    <a class="dropdown-item" href="history.html">
+                        <i class="fas fa-history"></i>
+                        <span>操作历史</span>
+                    </a>
+                    <a class="dropdown-item" href="login.html">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>退出登录</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">
+                <i class="fas fa-sitemap"></i>
+                <span>系统架构层级</span>
+            </div>
+            <a href="main.html" class="sidebar-link">
+                <i class="fas fa-layer-group"></i>
+                <span>主系统</span>
+            </a>
+            <a href="profile.html" class="sidebar-link">
+                <i class="fas fa-user"></i>
+                <span>个人中心</span>
+            </a>
+            <a href="settings.html" class="sidebar-link active">
+                <i class="fas fa-cogs"></i>
+                <span>账户设置</span>
+            </a>
+            <a href="history.html" class="sidebar-link">
+                <i class="fas fa-history"></i>
+                <span>操作历史</span>
+            </a>
+        </div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-title">
+                <i class="fas fa-microchip"></i>
+                <span>核心技术模块</span>
+            </div>
+            <a href="smart-ownership.html" class="sidebar-link">
+                <i class="fas fa-fingerprint"></i>
+                <span>智能确权</span>
+            </a>
+            <a href="dynamic-valuation.html" class="sidebar-link">
+                <i class="fas fa-chart-line"></i>
+                <span>动态估值</span>
+            </a>
+            <a href="cross-chain-trade.html" class="sidebar-link">
+                <i class="fas fa-exchange-alt"></i>
+                <span>跨链交易</span>
+            </a>
+            <a href="institutional-custody.html" class="sidebar-link">
+                <i class="fas fa-shield-alt"></i>
+                <span>机构托管</span>
+            </a>
+            <a href="ai-economy.html" class="sidebar-link">
+                <i class="fas fa-robot"></i>
+                <span>AI自治经济</span>
+            </a>
+        </div>
+    </div>
+    
+    <!-- 主内容区 - 账户设置 -->
+    <div class="container" id="settings-page">
+        <div class="page-header">
+            <h2><i class="fas fa-cog"></i> 账户设置</h2>
+            <a class="back-btn" href="main.html"><i class="fas fa-arrow-left"></i> 返回首页</a>
+        </div>
+        
+        <!-- 数据概览卡片 -->
+        <div class="stats-card">
+            <div class="card-header">
+                <i class="fas fa-chart-pie"></i>
+                <h3>账户概览</h3>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">安全等级</div>
+                    <div class="stat-value">A+</div>
+                    <div class="progress-container">
+                        <div class="progress-bar" style="width: 95%"></div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">登录设备</div>
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">活动设备</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">API密钥</div>
+                    <div class="stat-value">3</div>
+                    <div class="stat-label">有效密钥</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">上次活动</div>
+                    <div class="stat-value">2小时</div>
+                    <div class="stat-label">前</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="security">安全设置</div>
+            <div class="tab" data-tab="notifications">通知设置</div>
+            <div class="tab" data-tab="preferences">偏好设置</div>
+            <div class="tab" data-tab="privacy">隐私设置</div>
+            <div class="tab" data-tab="devices">设备管理</div>
+        </div>
+        
+        <div class="tab-content active" id="security-content">
+            <div class="settings-container">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-user-shield"></i>
+                        <h3>账户安全</h3>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">双重认证</div>
+                                <div class="setting-desc">登录时需要额外的验证步骤</div>
+                            </div>
+                            <div class="setting-controls">
+                                <label class="switch">
+                                    <input type="checkbox" id="two-factor-auth" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">交易确认阈值</div>
+                                <div class="setting-desc">超过此金额需要二次确认</div>
+                            </div>
+                            <div class="setting-controls">
+                                <select class="setting-select" id="transaction-threshold">
+                                    <option>5万元</option>
+                                    <option selected>10万元</option>
+                                    <option>20万元</option>
+                                    <option>50万元</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">账户恢复邮箱</div>
+                                <div class="setting-desc">zhang***@assetchain.com</div>
+                            </div>
+                            <div class="setting-controls">
+                                <button class="action-btn" id="change-email-btn">
+                                    <i class="fas fa-pen"></i> 修改
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">安全密钥</div>
+                                <div class="setting-desc">尚未设置硬件安全密钥</div>
+                            </div>
+                            <div class="setting-controls">
+                                <button class="action-btn" id="add-key-btn">
+                                    <i class="fas fa-key"></i> 添加
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-lock"></i>
+                        <h3>登录与密码</h3>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">最近登录</div>
+                                <div class="setting-desc">2025-07-23 14:28:33 (本设备)</div>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">密码强度</div>
+                                <div class="setting-desc">强密码可有效保护您的账户</div>
+                                <div class="progress-container">
+                                    <div class="progress-bar" id="password-strength" style="width: 85%"></div>
+                                </div>
+                                <div class="progress-text">强度：强</div>
+                            </div>
+                            <div class="setting-controls">
+                                <button class="action-btn" id="change-password-btn">
+                                    <i class="fas fa-redo"></i> 修改
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">登录设备管理</div>
+                                <div class="setting-desc">4台设备可访问您的账户</div>
+                            </div>
+                            <div class="setting-controls">
+                                <button class="action-btn" id="manage-devices-btn">
+                                    <i class="fas fa-laptop"></i> 管理
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">账户活动记录</div>
+                                <div class="setting-desc">查看最近的账户活动</div>
+                            </div>
+                            <div class="setting-controls">
+                                <button class="action-btn" id="view-activity-btn">
+                                    <i class="fas fa-history"></i> 查看
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-key"></i>
+                        <h3>API密钥管理</h3>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <div id="api-keys-container">
+                            <!-- API密钥将通过JS动态生成 -->
+                        </div>
+                        <button class="action-btn" id="add-api-key-btn" style="margin-top: 15px; width: 100%; justify-content: center;">
+                            <i class="fas fa-plus"></i> 创建新API密钥
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="notifications-content">
+            <div class="settings-container">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-bell"></i>
+                        <h3>通知设置</h3>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">系统通知</div>
+                                <div class="setting-desc">接收系统更新和维护信息</div>
+                            </div>
+                            <div class="setting-controls">
+                                <label class="switch">
+                                    <input type="checkbox" id="system-notifications" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">交易通知</div>
+                                <div class="setting-desc">当有交易发生时接收通知</div>
+                            </div>
+                            <div class="setting-controls">
+                                <label class="switch">
+                                    <input type="checkbox" id="transaction-notifications" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">资产变动通知</div>
+                                <div class="setting-desc">当资产价值变动超过阈值时提醒</div>
+                            </div>
+                            <div class="setting-controls">
+                                <label class="switch">
+                                    <input type="checkbox" id="asset-change-notifications" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">安全警报</div>
+                                <div class="setting-desc">接收账户安全相关的重要通知</div>
+                            </div>
+                            <div class="setting-controls">
+                                <label class="switch">
+                                    <input type="checkbox" id="security-alerts" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-envelope"></i>
+                        <h3>通知方式</h3>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <极速赛车开奖直播官网极速赛车开奖直播官网div class="setting-title">应用内通知</div>
+                                <div class="setting-desc">在系统中显示通知消息</div>
+                            </div>
+                            <div class="setting-controls">
+                                <label class="switch">
+                                    <input type="checkbox" id="in-app-notifications" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">电子邮件通知</div>
+                                <div class="setting-desc">发送通知到注册邮箱</极速赛车开奖直播官网div>
+                            </div>
+                            <div class="setting-controls">
+                                <label class="switch">
+                                    <input type="checkbox" id="email-notifications" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">短信通知</div>
+                                <div class="setting-desc">发送通知到注册手机</div>
+                            </div>
+                            <div class="setting-controls">
+                                <label class="switch">
+                                    <input type="checkbox" id="sms-notifications">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">免打扰时段</div>
+                                <div class="setting-desc">23:00 - 07:00 不发送通知</div>
+                            </div>
+                            <div class="setting-controls">
+                                <button class="action-btn" id="dnd-settings-btn">
+                                    <i class="fas fa-clock"></i> 设置
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="preferences-content">
+            <div class="settings-container">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-palette"></i>
+                        <h3>界面设置</h3>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">主题模式</div>
+                                <div class="setting-desc">深色模式 / 浅色模式</div>
+                            </div>
+                            <div class="setting-controls">
+                                <label class="switch">
+                                    <input type="checkbox" id="theme-switch">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">默认首页</div>
+                                <div class="setting-desc">登录后显示的默认页面</div>
+                            </div>
+                            <div class="setting-controls">
+                                <select class="setting-select" id="default-homepage">
+                                    <option value="dashboard">系统仪表盘</option>
+                                    <option value="assets" selected>资产管理</option>
+                                    <option value="transactions">交易记录</option>
+                                    <option value="analytics">数据分析</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">数据刷新频率</div>
+                                <div class="setting-desc">自动刷新页面数据的频率</div>
+                            </div>
+                            <div class="setting-controls">
+                                <select class="setting-select" id="refresh-frequency">
+                                    <option value="30">30秒</option>
+                                    <option value="60" selected>1分钟</option>
+                                    <option value="300">5分钟</option>
+                                    <option value="manual">手动刷新</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">列表显示数量</div>
+                                <div class="setting-desc">每页显示的项目数量</div>
+                            </div>
+                            <div class="setting-controls">
+                                <select class="setting-select" id="items-per-page">
+                                    <option>10项</option>
+                                    <option selected>20项</option>
+                                    <option>50项</option>
+                                    <option>100项</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-globe"></i>
+                        <h3>语言与时区</h3>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">界面语言</div>
+                                <div class="setting-desc">系统显示语言</div>
+                            </div>
+                            <div class="setting-controls">
+                                <select class="setting-select" id="interface-language">
+                                    <option selected>简体中文</option>
+                                    <option>English</option>
+                                    <option>日本語</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">时区设置</div>
+                                <div class="setting-desc">设置系统显示的时间</div>
+                            </div>
+                            <div class="setting-controls">
+                                <select class="setting-select" id="timezone-setting">
+                                    <option selected>(GMT+08:00) 中国标准时间 - 北京</option>
+                                    <option>(GMT-05:00) 美国东部时间 - 纽约</option>
+                                    <option>(GMT+01:00) 欧洲中部时间 - 巴黎</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">日期格式</div>
+                                <div class="setting-desc">2023-07-25 / 25/07/2023</div>
+                            </div>
+                            <div class="setting-controls">
+                                <select class="setting-select"极速赛车开奖直播官网 id="date-format">
+                                    <option selected>YYYY-MM-DD</option>
+                                    <option>DD/MM/YYYY</option>
+                                    <option>MM/DD/YYYY</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">货币单位</div>
+                                <div class="setting-desc">默认显示的货币单位</div>
+                            </div>
+                            <div class="setting-controls">
+                                <select class="setting-select" id="currency-unit">
+                                    <option selected>人民币 (CNY)</option>
+                                    <option>美元 (USD)</option>
+                                    <option>欧元 (EUR)</option>
+                                    <option>日元 (JPY)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="privacy-content">
+            <div class="settings-container">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-user-secret"></i>
+                        <h3>隐私设置</h3>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">数据收集</div>
+                                <div class="setting-desc">允许收集匿名使用数据改进产品</div>
+                            </div>
+                            <div class="setting-controls">
+                                <label class="switch">
+                                    <input type="checkbox" id="data-collection" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">个性化推荐</div>
+                                <div class="setting-desc">基于您的使用习惯提供个性化内容</div>
+                            </div>
+                            <div class="setting-controls">
+                                <label class="switch">
+                                    <input type="checkbox" id="personalized-content" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">公开个人资料</div>
+                                <div class="setting-desc">其他用户可查看您的公开信息</div>
+                            </div>
+                            <div class="setting-controls">
+                                <label class="switch">
+                                    <input type="checkbox" id="public-profile">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">数据自动删除</div>
+                                <div class="setting-desc">180天后自动删除活动日志</div>
+                            </div>
+                            <div class="setting-controls">
+                                <button class="action-btn" id="data-retention-btn">
+                                    <i class="fas fa-trash-alt"></i> 设置
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-shield-alt"></i>
+                        <h3>数据安全</h3>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">端到端加密</div>
+                                <div class="setting-desc">所有通信内容加密传输</div>
+                            </div>
+                            <div class="setting-controls">
+                                <label class="switch">
+                                    <input type="checkbox" id="e2e-encryption" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">安全备份</div>
+                                <div class="setting-desc">自动备份加密的账户数据</div>
+                            </div>
+                            <div class="setting-controls">
+                                <button class="action-btn" id="backup-settings-btn">
+                                    <i class="fas fa-cloud-download-alt"></i> 设置
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">隐私报告</div>
+                                <div class="setting-desc">查看我们如何保护您的数据</div>
+                            </div>
+                            <div class="setting-controls">
+                                <button class="action-btn" id="privacy-report-btn">
+                                    <i class="fas fa-file-alt"></i> 查看
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">数据导出</div>
+                                <div class="setting-desc">导出您的个人数据副本</div>
+                            </div>
+                            <div class="setting-controls">
+                                <button class="action-btn" id="export-data-btn">
+                                    <i class="fas fa-file-export"></i> 导出
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 设备管理标签页 -->
+        <div class="tab-content" id="devices-content">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-laptop"></i>
+                    <h3>登录设备管理</h3>
+                </div>
+                
+                <div class="devices-list" id="devices-list">
+                    <!-- 设备将通过JS动态生成 -->
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-history"></i>
+                    <h3>最近活动日志</h3>
+                </div>
+                
+                <div class="activity-log" id="activity-log">
+                    <!-- 活动日志将通过JS动态生成 -->
+                </div>
+            </div>
+        </div>
+        
+        <button class="save-btn" id="save-settings-btn">
+            <i class="fas fa-save"></i> 保存所有设置
+        </button>
+    </div>
+    
+    <!-- 修改密码模态框 -->
+    <div class="modal" id="password-modal">
+        <div class="modal-content">
+            <button class="close-modal"><i class="fas fa-times"></i></button>
+            <h2 class="modal-title"><i class="fas fa-lock"></i> 修改密码</h2>
+            
+            <form id="password-form">
+                <div class="form-group">
+                    <label for="current-password">当前密码</label>
+                    <input type="password" id="current-password" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="new-password">新密码</label>
+                    <input type="password" id="new-password" class="form-control" required>
+                    <div class="progress-container" style="margin-top: 10px;">
+                        <div class="progress-bar" id="new-password-strength" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-text" id="password-strength-text">强度：弱</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirm-password">确认新密码</label>
+                    <input type="password" id="confirm-password" class="form-control" required>
+                </div>
+                
+                <button type="submit" class="submit-btn">确认修改</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 修改邮箱模态框 -->
+    <div class="modal" id="email-modal">
+        <div class="modal-content">
+            <button class="close-modal"><i class="fas fa-times"></i></button>
+            <h2 class="modal-title"><i class="fas fa-envelope"></i> 修改邮箱地址</h2>
+            
+            <form id="email-form">
+                <div class="form-group">
+                    <label for="current-email">当前邮箱</label>
+                    <input type="email" id="current-email" class="form-control" value="zhang@assetchain.com" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label for="new-email">新邮箱地址</label>
+                    <input type="email" id="new-email" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email-password">账户密码</label>
+                    <input type="password" id="email-password" class="form-control" required>
+                </div>
+                
+                <button type="submit" class="submit-btn">发送验证邮件</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- API密钥创建模态框 -->
+    <div class="modal" id="api-key-modal">
+        <div class="modal-content">
+            <button class="close-modal"><i class="fas fa-times"></i></button>
+            <h2 class="modal-title"><i class="fas fa-key"></i> 创建API密钥</h2>
+            
+            <form id="api-key-form">
+                <div class="form-group">
+                    <label for="api-key-name">密钥名称</label>
+                    <input type="text" id="api-key-name" class="form-control" placeholder="例如：交易机器人密钥" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="api-key-permissions">权限</label>
+                    <select class="form-control" id="api-key-permissions" required>
+                        <option value="read">只读权限</option>
+                        <option value="trade">交易权限</option>
+                        <option value="admin">完全控制</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="api-key-expiry">有效期</label>
+                    <select class="form-control" id="api-key-expiry" required>
+                        <option value="30">30天</option>
+                        <option value="90" selected>90天</option>
+                        <option value="180">180天</option>
+                        <option value="never">永久</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="submit-btn">生成密钥</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 设备管理模态框 -->
+    <div class="modal" id="devices-modal">
+        <div class="modal-content">
+            <button class="close-modal"><i class="fas fa-times"></i></button>
+            <h2 class="modal-title"><i class="fas fa-laptop"></i> 设备管理</h2>
+            
+            <div class="devices-list" id="all-devices-list">
+                <!-- 所有设备将通过JS动态生成 -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 页面状态管理
+        let settingsData = {
+            security: {
+                twoFactorAuth: true,
+                transactionThreshold: "10万元",
+                emailNotifications: true,
+                smsNotifications: false,
+                apiKeys: [
+                    { id: "key1", name: "交易API", value: "sk_0d1a2b3c4d5e6f7g8h9i0j", created: "2023-06-15", lastUsed: "2023-07-20" },
+                    { id: "key2", name: "数据导出", value: "sk_9z8y7x6w5v4u3t2s1r0q", created: "2023-05-22", lastUsed: "2023-07-10" }
+                ]
+            },
+            devices: [
+                { id: "device1", name: "MacBook Pro 14\"", type: "笔记本电脑", location: "北京", ip: "192.168.1.101", lastActive: "2小时前", active: true },
+                { id: "device2", name: "iPhone 13 Pro", type: "手机", location: "上海", ip: "192.168.1.102", lastActive: "1天前", active: true },
+                { id: "device3", name: "Windows PC", type: "台式电脑", location: "广州", ip: "192.168.1.103", lastActive: "3天前", active: false },
+                { id: "device4", name: "iPad Pro", type: "平板电脑", location: "深圳", ip: "192.168.1.104", lastActive: "1周前", active: true }
+            ],
+            activityLog: [
+                { time: "2023-07-22 14:45:22", action: "登录系统", device: "MacBook Pro 14\"", location: "北京" },
+                { time: "2023-07-22 10:30:15", action: "修改安全设置", device: "iPhone 13 Pro", location: "上海" },
+                { time: "2023-07-21 16:20:08", action: "导出数据报告", device: "Windows PC", location: "广州" },
+                { time: "2023-07-20 09:15:44", action: "创建API密钥", device: "MacBook Pro 14\"", location: "北京" },
+                { time: "2023-07-19 18:05:33", action: "修改通知设置", device: "iPad Pro", location: "深圳" }
+            ],
+            preferences: {
+                theme: "dark",
+                defaultHomepage: "assets",
+                refreshFrequency: "60",
+                itemsPerPage: "20",
+                language: "简体中文",
+                timezone: "(GMT+08:00) 中国标准时间 - 北京",
+                dateFormat: "YYYY-MM-DD",
+                currency: "人民币 (CNY)"
+            },
+            privacy: {
+                dataCollection: true,
+                personalizedContent: true,
+                publicProfile: false,
+                e2eEncryption: true
+            }
+        };
+        
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化主题切换
+            initThemeToggle();
+            
+            // 初始化标签页切换
+            initTabs();
+            
+            // 初始化事件监听器
+            initEventListeners();
+            
+            // 生成API密钥列表
+            generateApiKeys();
+            
+            // 生成设备列表
+            generateDevicesList();
+            
+            // 生成活动日志
+            generateActivityLog();
+            
+            // 加载保存的设置
+            loadSavedSettings();
+        });
+        
+        // 初始化主题切换
+        function initThemeToggle() {
+            const themeToggle = document.querySelector('.theme-toggle');
+            themeToggle.addEventListener('click', function() {
+                document.documentElement.classList.toggle('light-theme');
+                const icon = themeToggle.querySelector('i');
+                if (document.documentElement.classList.contains('light-theme')) {
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                    settingsData.preferences.theme = "light";
+                } else {
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                    settingsData.preferences.theme = "dark";
+                }
+                // 保存主题偏好
+                localStorage.setItem('theme', document.documentElement.classList.contains('light-theme') ? 'light' : 'dark');
+                saveSettings();
+            });
+
+            // 检查保存的主题偏好
+            if (localStorage.getItem('theme') === 'light') {
+                document.documentElement.classList.add('light-theme');
+                themeToggle.querySelector('i').classList.remove('fa-moon');
+                themeToggle.querySelector('i').classList.add('fa-sun');
+                document.getElementById('theme-switch').checked = true;
+            }
+        }
+        
+        // 初始化标签页
+        function initTabs() {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.dataset.tab;
+                    
+                    // 更新标签状态
+                    document.querySelectorAll('.tab').forEach(t => {
+                        t.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // 显示对应内容
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    document.getElementById(`${tabId}-content`).classList.add('active');
+                });
+            });
+        }
+        
+        // 生成API密钥列表
+        function generateApiKeys() {
+            const container = document.getElementById('api-keys-container');
+            container.innerHTML = '';
+            
+            if (settingsData.security.apiKeys.length === 0) {
+                container.innerHTML = '<div class="setting-desc" style="text-align: center; padding: 20px;">尚未创建任何API密钥</div>';
+                return;
+            }
+            
+            settingsData.security.apiKeys.forEach(key => {
+                const keyElement = document.createElement('div');
+                keyElement.className = 'api-key-item';
+                keyElement.innerHTML = `
+                    <div class="api-key-header">
+                        <div class="api-key-name">${key.name}</div>
+                        <div class="api-key-date">创建于：${key.created}</div>
+                    </div>
+                    <div class="api-key-value">
+                        <span>${key.value.substring(0, 8)}****${key.value.substring(key.value.length - 4)}</span>
+                        <button class="action-btn view-key-btn" data-key="${key.value}">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="api-key-actions">
+                        <button class="action-btn revoke-key-btn" data-id="${key.id}">
+                            <i class="fas fa-ban"></i> 撤销
+                        </button>
+                        <button class="action-btn delete-key-btn" data-id="${key.id}">
+                            <i class="fas fa-trash"></i> 删除
+                        </button>
+                    </div>
+                `;
+                container.appendChild(keyElement);
+            });
+            
+            // 添加查看密钥事件
+            document.querySelectorAll('.view-key-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const fullKey = this.dataset.key;
+                    alert(`您的API密钥为：${fullKey}\n\n请妥善保管此密钥，不要分享给他人。`);
+                });
+            });
+            
+            // 添加撤销密钥事件
+            document.querySelectorAll('.revoke-key-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const keyId = this.dataset.id;
+                    if (confirm('确定要撤销此API密钥吗？撤销后该密钥将无法继续使用。')) {
+                        alert(`API密钥 ${keyId} 已成功撤销`);
+                    }
+                });
+            });
+            
+            // 添加删除密钥事件
+            document.querySelectorAll('.delete-key-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const keyId = this.dataset.id;
+                    if (confirm('确定要永久删除此API密钥吗？此操作不可撤销。')) {
+                        alert(`API密钥 ${keyId} 已永久删除`);
+                    }
+                });
+            });
+        }
+        
+        // 生成设备列表
+        function generateDevicesList() {
+            const container = document.getElementById('devices-list');
+            const allDevicesContainer = document.getElementById('all-devices-list');
+            container.innerHTML = '';
+            allDevicesContainer.innerHTML = '';
+            
+            settingsData.devices.forEach(device => {
+                const deviceElement = document.createElement('div');
+                deviceElement.className = 'device-item';
+                if (device.active) deviceElement.classList.add('pulse');
+                
+                deviceElement.innerHTML = `
+                    <div class="device-info">
+                        <div class="device-name">${device.name}</div>
+                        <div class="device-details">
+                            <span>${device.type}</span>
+                            <span>${device.location}</span>
+                            <span>${device.lastActive}</span>
+                        </div>
+                    </div>
+                    <div class="device-actions">
+                        <button class="remove-device-btn" data-id="${device.id}">终止会话</button>
+                    </div>
+                `;
+                container.appendChild(deviceElement);
+                
+                // 添加到设备管理模态框的设备列表
+                const allDeviceElement = deviceElement.cloneNode(true);
+                allDevicesContainer.appendChild(allDeviceElement);
+            });
+            
+            // 添加终止会话事件
+            document.querySelectorAll('.remove-device-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const deviceId = this.dataset.id;
+                    if (confirm('确定要终止此设备的会话吗？该设备将被强制退出登录。')) {
+                        alert(`设备 ${deviceId} 的会话已终止`);
+                    }
+                });
+            });
+        }
+        
+        // 生成活动日志
+        function generateActivityLog() {
+            const container = document.getElementById('activity-log');
+            container.innerHTML = '';
+            
+            settingsData.activityLog.forEach(activity => {
+                const activityElement = document.createElement('div');
+                activityElement.className = 'activity-item';
+                activityElement.innerHTML = `
+                    <div class="activity-time">${activity.time}</div>
+                    <div class="activity-description">
+                        <div class="activity-icon">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div>
+                            <div>${activity.action}</div>
+                            <div style="font-size: 13px; color: var(--text-gray);">
+                                ${activity.device} · ${activity.location}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(activityElement);
+            });
+        }
+        
+        // 初始化事件监听器
+        function initEventListeners() {
+            // 导航菜单点击事件
+            document.querySelectorAll('.dropdown-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('href').split('.')[0];
+                    showPage(page);
+                    
+                    // 更新侧边栏激活状态
+                    document.querySelectorAll('.sidebar-link').forEach(link => {
+                        link.classList.remove('active');
+                    });
+                    document.querySelector(`.sidebar-link[href="${page}.html"]`).classList.add('active');
+                });
+            });
+            
+            // 侧边栏导航
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('href').split('.')[0];
+                    showPage(page);
+                    
+                    // 更新侧边栏激活状态
+                    document.querySelectorAll('.sidebar-link').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                });
+            });
+            
+            // 修改密码按钮
+            document.getElementById('change-password-btn').addEventListener('click', function() {
+                document.getElementById('password-modal').style.display = 'flex';
+            });
+            
+            // 修改邮箱按钮
+            document.getElementById('change-email-btn').addEventListener('click', function() {
+                document.getElementById('email-modal').style.display = 'flex';
+            });
+            
+            // 设备管理按钮
+            document.getElementById('manage-devices-btn').addEventListener('click', function() {
+                document.getElementById('devices-modal').style.display = 'flex';
+            });
+            
+            // API密钥添加按钮
+            document.getElementById('add-api-key-btn').addEventListener('click', function() {
+                document.getElementById('api-key-modal').style.display = 'flex';
+            });
+            
+            // 关闭模态框
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    this.closest('.modal').style.display = 'none';
+                });
+            });
+            
+            <!-- 密码表单提交 -->
+            document.getElementById('password-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('密码修改成功！请使用新密码重新登录。');
+                document.getElementById('password-modal').style.display = 'none';
+            });
+            
+            // 邮箱表单提交
+            document.getElementById('email-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('验证邮件已发送到您的新邮箱，请查收并完成验证。');
+                document.getElementById('email-modal').style.display = 'none';
+            });
+            
+            // API密钥表单提交
+            document.getElementById('api-key-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const keyName = document.getElementById('api-key-name').value;
+                const permissions = document.getElementById('api-key-permissions').value;
+                const expiry = document.getElementById('api-key-expiry').value;
+                
+                // 生成随机API密钥
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+                let keyValue = 'sk_';
+                for (let i = 0; i < 20; i++) {
+                    keyValue += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                
+                // 添加到设置数据
+                const newKey = {
+                    id: `key${settingsData.security.apiKeys.length + 1}`,
+                    name: keyName,
+                    value: keyValue,
+                    permissions: permissions,
+                    expiry: expiry,
+                    created: new Date().toISOString().split('T')[0],
+                    lastUsed: '从未使用'
+                };
+                
+                settingsData.security.apiKeys.push(newKey);
+                saveSettings();
+                generateApiKeys();
+                
+                alert(`API密钥创建成功！\n\n密钥名称: ${keyName}\n密钥值: ${keyValue}\n\n请妥善保存此密钥，页面关闭后将无法再次查看完整密钥。`);
+                document.getElementById('api-key-modal').style.display = 'none';
+                document.getElementById('api-key-form').reset();
+            });
+            
+            // 更新设置数据
+            function updateSettingsData() {
+                // 安全设置
+                settingsData.security.twoFactorAuth = document.getElementById('two-factor-auth').checked;
+                settingsData.security.transactionThreshold = document.getElementById('transaction-threshold').value;
+                
+                // 通知设置
+                settingsData.security.emailNotifications = document.getElementById('email-notifications').checked;
+                settingsData.security.smsNotifications = document.getElementById('sms-notifications').checked;
+                
+                // 偏好设置
+                settingsData.preferences.theme = document.getElementById('theme-switch').checked ? "light" : "dark";
+                settingsData.preferences.defaultHomepage = document.getElementById('default-homepage').value;
+                settingsData.preferences.refreshFrequency = document.getElementById('refresh-frequency').value;
+                settingsData.preferences.itemsPerPage = document.getElementById('items-per-page').value;
+                settingsData.preferences.language = document.getElementById('interface-language').value;
+                settingsData.preferences.timezone = document.getElementById('timezone-setting').value;
+                settingsData.preferences.dateFormat = document.getElementById('date-format').value;
+                settingsData.preferences.currency = document.getElementById('currency-unit').value;
+                
+                // 隐私设置
+                settingsData.privacy.dataCollection = document.getElementById('data-collection').checked;
+                settingsData.privacy.personalizedContent = document.getElementById('personalized-content').checked;
+                settingsData.privacy.publicProfile = document.getElementById('public-profile').checked;
+                settingsData.privacy.e2eEncryption = document.getElementById('e2e-encryption').checked;
+            }
+            
+            // 加载保存的设置
+            function loadSavedSettings() {
+                const savedSettings = localStorage.getItem('userSettings');
+                if (savedSettings) {
+                    settingsData = JSON.parse(savedSettings);
+                    
+                    // 应用设置到UI
+                    document.getElementById('two-factor-auth').checked = settingsData.security.twoFactorAuth;
+                    document.getElementById('transaction-threshold').value = settingsData.security.transactionThreshold;
+                    
+                    document.getElementById('email-notifications').checked = settingsData.security.emailNotifications;
+                    document.getElementById('sms-notifications').checked = settingsData.security.smsNotifications;
+                    
+                    document.getElementById('theme-switch').checked = settingsData.preferences.theme === "light";
+                    document.getElementById('default-homepage').value = settingsData.preferences.defaultHomepage;
+                    document.getElementById('refresh-frequency').value = settings极速赛车开奖直播官网Data.preferences.refreshFrequency;
+                    document.getElementById('items-per-page').value = settingsData.preferences.itemsPerPage;
+                    document.getElementById('interface-language').value = settingsData.preferences.language;
+                    document.getElementById('timezone-setting').value = settingsData.preferences.timezone;
+                    document.getElementById('date-format').value = settingsData.preferences.dateFormat;
+                    document.getElementById('currency-unit').value = settingsData.preferences.currency;
+                    
+                    document.getElementById('data-collection').checked = settingsData.privacy.dataCollection;
+                    document.getElementById('personalized-content').checked = settingsData.privacy.personalizedContent;
+                    document.getElementById('public-profile').checked = settingsData.privacy.publicProfile;
+                    document.getElementById('e2e-encryption').checked = settingsData.privacy.e2eEncryption;
+                    
+                    // 应用主题
+                    if (settingsData.preferences.theme === "light") {
+                        document.documentElement.classList.add('light-theme');
+                        document.querySelector('.theme-toggle i').classList.remove('fa-moon');
+                        document.querySelector('.theme-toggle i').classList.add('fa-sun');
+                    }
+                }
+            }
+            
+            // 保存设置到本地存储
+            function saveSettings() {
+                updateSettingsData();
+                localStorage.setItem('userSettings', JSON.stringify(settingsData));
+            }
+            
+            // 显示保存成功效果
+            function showSaveSuccess() {
+                const btn = document.getElementById('save-settings-btn');
+                const originalText = btn.innerHTML;
+                
+                btn.innerHTML = '<i class="fas fa-check"></i> 设置已保存';
+                btn.style.background = "var(--success)";
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = "var(--primary)";
+                }, 2000);
+            }
+            
+            // 显示指定页面
+            function showPage(page) {
+                // 在实际应用中，这里会跳转到相应页面
+                console.log(`切换到页面: ${page}`);
+            }
+            
+            // 保存设置按钮
+            document.getElementById('save-settings-btn').addEventListener('click', function() {
+                saveSettings();
+                showSaveSuccess();
+            });
+            
+            // 设置项变化时自动保存
+            document.querySelectorAll('input[type="checkbox"], select').forEach(element => {
+                element.addEventListener('change', function() {
+                    updateSettingsData();
+                    saveSettings();
+                });
+            });
+            
+            // 数据导出按钮
+            document.getElementById('export-data-btn').addEventListener('click', function() {
+                const dataStr = JSON.stringify(settingsData, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                
+                const exportFileDefaultName = `资链通_账户数据_${new Date().toISOString().split('T')[0]}.json`;
+                
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportFileDefaultName);
+                linkElement.click();
+            });
+            
+            // 隐私报告按钮
+            document.getElementById('privacy-report-btn').addEventListener('click', function() {
+                alert('隐私保护报告\n\n我们承诺保护您的数据安全：\n\n1. 所有敏感数据使用AES-256加密存储\n2. 通信使用TLS 1.3端到端加密\n3. 定期进行安全审计和漏洞扫描\n4. 严格的数据访问控制策略\n5. GDPR合规的数据处理流程');
+            });
+            
+            // 数据备份按钮
+            document.getElementById('backup-settings-btn').addEventListener('click', function() {
+                const email = prompt('请输入接收备份的邮箱地址：');
+                if (email) {
+                    alert(`备份文件已发送至: ${email}\n您将在5分钟内收到加密备份文件。`);
+                }
+            });
+            
+            // 数据保留设置
+            document.getElementById('data-retention-btn').addEventListener('click', function() {
+                const days = prompt('设置自动删除日志的天数 (30-365天):', '180');
+                if (days && days >= 30 && days <= 365) {
+                    alert(`已设置${days}天后自动删除活动日志`);
+                }
+            });
+            
+            // 免打扰时段设置
+            document.getElementById('dnd-settings-btn').addEventListener('click', function() {
+                const start = prompt('免打扰开始时间 (例如: 23:00):', '23:00');
+                const end = prompt('免打扰结束时间 (例如: 07:00):', '07:00');
+                if (start && end) {
+                    alert(`已设置免打扰时段: ${start} 至 ${end}`);
+                }
+            });
+            </script>
+            </body>
+            </html>

@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>动态估值系统 - 资链通</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 补充Chart.js依赖 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #00c6ff;
+            --primary-dark: #0072ff;
+            --secondary: #6a11cb;
+            --success: #00f2c3;
+            --warning: #f6d365;
+            --danger: #ff416c;
+            --purple: #8e2de2;
+            --dark-bg: #0a0e17;
+            --dark-card: #161e2e;
+            --dark-border: #22304a;
+            --text-light: #e6f1ff;
+            --text-gray: #8ca0c7;
+            --glow-primary: 0 0 18px 2px rgba(0, 198, 255, 0.18), 0 0 32px 0 rgba(0,198,255,0.08);
+            --glow-secondary: 0 0 15px rgba(106, 17, 203, 0.7);
+            --transition: all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+            --card-radius: 22px;
+            --card-shadow: 0 8px 32px 0 rgba(0,198,255,0.10), 0 1.5px 8px 0 rgba(0,0,0,0.10);
+            --sidebar-blur: blur(14px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-light);
+            line-height: 1.7;
+            letter-spacing: 0.01em;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 10% 20%, rgba(0, 198, 255, 0.13) 0%, transparent 30%),
+                        radial-gradient(circle at 90% 80%, rgba(106, 17, 203, 0.10) 0%, transparent 35%);
+            z-index: -1;
+        }
+
+        /* 顶部导航栏 */
+        .top-bar {
+            height: 70px;
+            background: rgba(10, 14, 23, 0.92);
+            backdrop-filter: blur(14px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 38px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            border-bottom: 1.5px solid var(--dark-border);
+            box-shadow: 0 6px 24px rgba(0, 198, 255, 0.08);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .logo-icon {
+            font-size: 32px;
+            color: var(--primary);
+            text-shadow: var(--glow-primary);
+        }
+
+        .logo-text {
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1.5px;
+        }
+
+        .nav-items {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-item {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--dark-card);
+            border: 1.5px solid var(--dark-border);
+            color: var(--text-gray);
+            font-size: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(0,198,255,0.04);
+        }
+
+        .nav-item:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+            box-shadow: var(--glow-primary);
+            transform: translateY(-2px) scale(1.06);
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -7px;
+            right: -7px;
+            background: var(--danger);
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(255,65,108,0.18);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            box-shadow: var(--glow-primary);
+        }
+
+        .username {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 230px;
+            background: var(--dark-card);
+            border-radius: 14px;
+            padding: 12px 0;
+            margin-top: 18px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(12px);
+            transition: var(--transition);
+            border: 1.5px solid var(--dark-border);
+            box-shadow: 0 12px 36px rgba(0, 198, 255, 0.10);
+            z-index: 110;
+        }
+
+        .user-profile:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 24px;
+            color: var(--text-gray);
+            text-decoration: none;
+            transition: var(--transition);
+            font-size: 15px;
+            border-radius: 8px;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(0, 198, 255, 0.13);
+            color: var(--primary);
+            transform: scale(1.04);
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            bottom: 0;
+            width: 250px;
+            background: rgba(10, 14, 23, 0.90);
+            backdrop-filter: var(--sidebar-blur);
+            border-right: 1.5px solid var(--dark-border);
+            padding: 32px 0 18px 0;
+            overflow-y: auto;
+            z-index: 90;
+            transition: var(--transition);
+            box-shadow: 2px 0 18px 0 rgba(0,198,255,0.04);
+        }
+
+        .sidebar-section {
+            padding: 0 22px 22px;
+            margin-bottom: 22px;
+            border-bottom: 1.5px solid var(--dark-border);
+        }
+
+        .sidebar-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-title::after {
+            content: '';
+            flex: 1;
+            height: 1.5px;
+            background: linear-gradient(to right, var(--primary), transparent);
+            margin-left: 12px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 15px 22px;
+            color: var(--text-gray);
+            text-decoration: none;
+            border-radius: 10px;
+            margin: 10px 0;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            font-size: 16px;
+        }
+
+        .sidebar-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            transform: translateX(-100%);
+            transition: var(--transition);
+        }
+
+        .sidebar-link:hover {
+            background: rgba(0, 198, 255, 0.13);
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0,198,255,0.04);
+        }
+
+        .sidebar-link:hover::before {
+            transform: translateX(0);
+        }
+
+        .sidebar-link.active {
+            background: rgba(0, 198, 255, 0.18);
+            color: var(--primary);
+            box-shadow: 0 4px 16px rgba(0,198,255,0.08);
+        }
+
+        .sidebar-link.active::before {
+            transform: translateX(0);
+        }
+
+        /* 主内容区 */
+        .main-content {
+            margin-left: 250px;
+            padding-top: 70px;
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+
+        /* 系统头部容器 */
+        .system-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            background: linear-gradient(135deg, #1a202cbb 0%, #2d3748cc 100%);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            color: #fff;
+            font-family: 'Segoe UI', 'Microsoft YaHei', system-ui, -apple-system, BlinkMacSystemFont;
+            position: relative;
+            overflow: visible;
+            transition: all 0.3s ease;
+            min-height: 90px;
+            box-shadow: 0 4px 24px 0 rgba(0,0,0,0.10);
+        }
+        
+        .system-header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 20% 30%, rgba(72, 187, 120, 0.08) 0%, transparent 40%),
+                        radial-gradient(circle at 80% 70%, rgba(66, 153, 225, 0.08) 0%, transparent 40%);
+            z-index: 0;
+        }
+        
+        .system-identity {
+            position: relative;
+            z-index: 1;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        
+        .solution-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.3rem 1rem;
+            background: linear-gradient(90deg, rgba(72,187,120,0.18) 0%, rgba(66,153,225,0.13) 100%);
+            border: 1px solid #48bb78;
+            border-radius: 1rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #68d391;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+            box-shadow: 0 2px 8px 0 rgba(72,187,120,0.08);
+            backdrop-filter: blur(4px);
+            transition: all 0.3s;
+        }
+        
+        .solution-badge:hover {
+            background: rgba(72, 187, 120, 0.3);
+            transform: translateY(-2px) scale(1.04);
+            box-shadow: 0 4px 16px rgba(72, 187, 120, 0.18);
+        }
+        
+        .system-name {
+            display: flex;
+            flex-direction: column;
+            gap: 0.1rem;
+        }
+        
+        .system-name h1 {
+            margin: 0;
+            font-size: 2.1rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: baseline;
+            gap: 0.7rem;
+            background: linear-gradient(90deg, #68d391 0%, #4299e1 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 12px rgba(66, 153, 225, 0.18);
+            line-height: 1.1;
+        }
+        
+        .system-name .module {
+            font-size: 1.05rem;
+            font-weight: 400;
+            color: #a0aec0;
+            opacity: 0.8;
+            background: none;
+            -webkit-text-fill-color: initial;
+        }
+        
+        .system-code {
+            margin: 0.2rem 0 0;
+            font-size: 0.92rem;
+            color: #cbd5e0;
+            font-family: 'SF Mono', Monaco, monospace;
+            opacity: 0.85;
+            letter-spacing: 0.5px;
+        }
+        
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            position: relative;
+            z-index: 1;
+            margin-left: auto;
+            justify-content: flex-end;
+        }
+        
+        .status-indicator, .version-tag {
+            font-weight: 600;
+            background: none;
+            -webkit-background-clip: initial;
+            -webkit-text-fill-color: initial;
+            background-clip: initial;
+            color: inherit;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.98rem;
+            padding: 0.5rem 1.1rem;
+            background: linear-gradient(90deg, rgba(72,187,120,0.08) 0%, rgba(66,153,225,0.08) 100%);
+            border-radius: 0.9rem;
+            font-weight: 600;
+            color: #68d391;
+            box-shadow: 0 2px 8px 0 rgba(72,187,120,0.08);
+            border: 1px solid rgba(72,187,120,0.18);
+            backdrop-filter: blur(4px);
+            transition: all 0.3s;
+            order: 2;
+        }
+        
+        .status-indicator:hover {
+            background: rgba(72, 187, 120, 0.13);
+            transform: translateY(-2px) scale(1.04);
+            box-shadow: 0 4px 16px rgba(72, 187, 120, 0.18);
+        }
+        
+        .pulse-dot {
+            width: 0.7rem;
+            height: 0.7rem;
+            background: linear-gradient(135deg, #48bb78 60%, #38b2ac 100%);
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 0 8px 2px #48bb7833;
+        }
+        
+        .pulse-dot::before {
+            content: '';
+            position: absolute;
+            top: -6px; left: -6px; right: -6px; bottom: -6px;
+            background: rgba(72, 187, 120, 0.18);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 1; }
+            70% { transform: scale(1.5); opacity: 0; }
+            100% { transform: scale(0.8); opacity: 0; }
+        }
+        
+        .version-tag {
+            padding: 0.35rem 0.8rem;
+            background: rgba(255, 255, 255, 0.13);
+            border-radius: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #e2e8f0;
+            font-family: 'SF Mono', Monaco, monospace;
+            letter-spacing: 0.5px;
+            margin-left: 0.5rem;
+            opacity: 0.92;
+            border: 1px solid #334155;
+            transition: all 0.3s;
+            order: 1;
+        }
+        
+        .version-tag:hover {
+            background: rgba(255, 255, 255, 0.18);
+            transform: translateY(-2px) scale(1.04);
+        }
+
+        /* 估值容器 */
+        .valuation-container {
+            padding: 36px;
+            display: flex;
+            flex-direction: column;
+            gap: 36px;
+        }
+
+        /* 资产选择器 */
+        .asset-selector {
+            background: var(--dark-card);
+            border-radius: var(--card-radius);
+            padding: 25px;
+            border: 1.5px solid var(--dark-border);
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+        }
+
+        .asset-selector:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--glow-primary);
+        }
+
+        .selector-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .selector-header i {
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .selector-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .asset-options {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .asset-option {
+            padding: 15px 25px;
+            background: rgba(22, 30, 46, 0.82);
+            border: 1.5px solid var(--dark-border);
+            border-radius: 12px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .asset-option:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .asset-option.active {
+            background: rgba(0, 198, 255, 0.1);
+            border-color: var(--primary);
+            box-shadow: var(--glow-primary);
+        }
+
+        .asset-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* 资产概览 */
+        .asset-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .overview-card {
+            background: var(--dark-card);
+            border-radius: var(--card-radius);
+            padding: 25px;
+            border: 1.5px solid var(--dark-border);
+            box-shadow: var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .overview-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--glow-primary);
+        }
+
+        .overview-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card-header i {
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .card-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .card-content {
+            padding: 10px 0;
+        }
+
+        .asset-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 15px;
+            background: rgba(22, 30, 46, 0.5);
+            border-radius: 12px;
+            border: 1.5px solid var(--dark-border);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .stat:hover {
+            background: rgba(0, 198, 255, 0.1);
+            transform: scale(1.05);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--primary);
+            transition: all 0.5s ease;
+        }
+
+        .stat-value.change-up {
+            animation: pulse-up 1s ease;
+            color: var(--success);
+        }
+
+        .stat-value.change-down {
+            animation: pulse-down 1s ease;
+            color: var(--danger);
+        }
+
+        @keyframes pulse-up {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes pulse-down {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-gray);
+        }
+
+        .live-indicator {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 6px;
+            height: 6px;
+            background-color: var(--success);
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        /* 市场情绪指标 */
+        .market-sentiment {
+            background: var(--dark-card);
+            border-radius: var(--card-radius);
+            padding: 25px;
+            border: 1.5px solid var(--dark-border);
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+        }
+
+        .market-sentiment:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(246, 211, 101, 0.15);
+        }
+
+        .sentiment-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .sentiment-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .sentiment-title i {
+            color: var(--warning);
+        }
+
+        .sentiment-meta {
+            font-size: 14px;
+            color: var(--text-gray);
+        }
+
+        .sentiment-chart {
+            height: 100px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .sentiment-value {
+            text-align: center;
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--warning);
+            margin: 10px 0;
+        }
+
+        .sentiment-label {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .sentiment-description {
+            text-align: center;
+            font-size: 15px;
+            color: var(--text-gray);
+            margin-top: 10px;
+        }
+
+        /* 估值图表 */
+        .chart-container {
+            background: var(--dark-card);
+            border-radius: var(--card-radius);
+            padding: 36px;
+            border: 1.5px solid var(--dark-border);
+            box-shadow: var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .chart-container:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--glow-primary);
+        }
+
+        .chart-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, var(--secondary), var(--primary));
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .chart-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 23px;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        .chart-header h2 i {
+            color: var(--primary);
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 14px;
+        }
+
+        .time-btn {
+            padding: 10px 18px;
+            background: rgba(22, 30, 46, 0.82);
+            border: 1.5px solid var(--dark-border);
+            border-radius: 8px;
+            color: var(--text-gray);
+            font-size: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .time-btn:hover {
+            background: rgba(0, 198, 255, 0.1);
+            color: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .time-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: var(--glow-primary);
+        }
+
+        .chart-wrapper {
+            height: 400px;
+            position: relative;
+        }
+
+        /* 补充预测模型样式 */
+        .prediction-models {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .model-card {
+            background: var(--dark-card);
+            border-radius: var(--card-radius);
+            padding: 25px;
+            border: 1.5px solid var(--dark-border);
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+        }
+
+        .model-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--glow-secondary);
+        }
+
+        .model-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .model-header i {
+            font-size: 24px;
+            color: var(--purple);
+        }
+
+        .model-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .model-desc {
+            font-size: 15px;
+            color: var(--text-gray);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .model-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+
+        .model-stat {
+            text-align: center;
+            padding: 12px;
+            background: rgba(22, 30, 46, 0.5);
+            border-radius: 10px;
+            border: 1.5px solid var(--dark-border);
+        }
+
+        .model-stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 3px;
+            color: var(--purple);
+        }
+
+        .model-stat-label {
+            font-size: 13px;
+            color: var(--text-gray);
+        }
+
+        /* 补充粒子背景、更新指示器和加载动画样式 */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        .update-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--dark-card);
+            border: 1.5px solid var(--primary);
+            border-radius: 30px;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+            font-size: 14px;
+            box-shadow: var(--glow-primary);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .update-indicator.active {
+            opacity: 1;
+        }
+
+        .update-indicator i {
+            animation: spin 1.5s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 23, 0.85);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .loading-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--dark-border);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        .loading-text {
+            color: var(--text-light);
+            font-size: 18px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子背景 -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- 实时更新指示器 -->
+    <div class="update-indicator" id="update-indicator">
+        <i class="fas fa-sync-alt"></i>
+        <span>数据更新中...</span>
+    </div>
+    
+    <!-- 加载动画 -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">处理中...</div>
+    </div>
+    
+    <!-- 顶部导航栏 -->
+    <div class="top-bar">
+        <div class="logo">
+            <i class="fas fa-link logo-icon"></i>
+            <div class="logo-text">资链通</div>
+        </div>
+        
+        <div class="nav-items">
+            <a class="nav-item" href="#" id="notification-btn">
+                <i class="fas fa-bell"></i>
+                <div class="notification-count">3</div>
+            </a>
+            
+            <a class="nav-item" href="settings.html">
+                <i class="fas fa-cog"></i>
+            </a>
+            
+            <a class="nav-item" href="#" id="help-btn">
+                <i class="fas fa-question-circle"></i>
+            </a>
+            
+            <div class="user-profile">
+                <div class="avatar">USER</div>
+                <div class="username">管理员</div>
+                
+                <div class="dropdown-menu">
+                    <a class="dropdown-item" href="profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>个人中心</span>
+                    </a>
+                    <a class="dropdown-item" href="settings.html">
+                        <i class="fas fa-cog"></i>
+                        <span>账户设置</span>
+                    </a>
+                    <a class="dropdown-item" href="history.html">
+                        <i class="fas fa-history"></i>
+                        <span>操作历史</span>
+                    </a>
+                    <a class="dropdown-item" href="login.html" id="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>退出登录</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">
+                <i class="fas fa-sitemap"></i>
+                <span>系统架构层级</span>
+            </div>
+            <a href="main.html" class="sidebar-link">
+                <i class="fas fa-layer-group"></i>
+                <span>主系统</span>
+            </a>
+            <a href="profile.html" class="sidebar-link">
+                <i class="fas fa-user"></i>
+                <span>个人中心</span>
+            </a>
+            <a href="settings.html" class="sidebar-link">
+                <i class="fas fa-cogs"></i>
+                <span>账户设置</span>
+            </a>
+            <a href="history.html" class="sidebar-link">
+                <i class="fas fa-history"></i>
+                <span>操作历史</span>
+            </a>
+        </div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-title">
+                <i class="fas fa-microchip"></i>
+                <span>核心技术模块</span>
+            </div>
+            <a href="smart-ownership.html" class="sidebar-link">
+                <i class="fas fa-fingerprint"></i>
+                <span>智能确权</span>
+            </a>
+            <a href="dynamic-valuation.html" class="sidebar-link active">
+                <i class="fas fa-chart-line"></i>
+                <span>动态估值</span>
+            </a>
+            <a href="cross-chain-trade.html" class="sidebar-link">
+                <i class="fas fa-exchange-alt"></i>
+                <span>跨链交易</span>
+            </a>
+            <a href="institutional-custody.html" class="sidebar-link">
+                <i class="fas fa-shield-alt"></i>
+                <span>机构托管</span>
+            </a>
+            <a href="ai-economy.html" class="sidebar-link">
+                <i class="fas fa-robot"></i>
+                <span>AI自治经济</span>
+            </a>
+        </div>
+    </div>
+    
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <div class="system-header">
+            <div class="system-identity">
+                <div class="solution-badge">区块链优秀解决方案</div>
+                <div class="system-name">
+                    <h1>动态估值系统
+                        <span class="module">机器学习驱动的实时价值评估</span>
+                    </h1>
+                    <p class="system-code">ID: DYNAMIC-VALUATION-2025</p>
+                </div>
+            </div>
+            <div class="system-status">
+                <div class="version-tag">v1.0</div>
+                <div class="status-indicator">
+                    <div class="pulse-dot"></div>
+                    <span>运行中</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="valuation-container">
+            <!-- 资产选择器 -->
+            <div class="asset-selector">
+                <div class="selector-header">
+                    <i class="fas fa-exchange-alt"></i>
+                    <h2>选择评估资产</h2>
+                </div>
+                <div class="asset-options">
+                    <div class="asset-option active" data-asset="digital-asset-1">
+                        <div class="asset-icon">DA</div>
+                        <span>数字资产 A</span>
+                    </div>
+                    <div class="asset-option" data-asset="digital-asset-2">
+                        <div class="asset-icon">DB</div>
+                        <span>数字资产 B</span>
+                    </div>
+                    <div class="asset-option" data-asset="real-estate-1">
+                        <div class="asset-icon">RE</div>
+                        <span>不动产资产</span>
+                    </div>
+                    <div class="asset-option" data-asset="equity-1">
+                        <div class="asset-icon">EQ</div>
+                        <span>股权资产</span>
+                    </div>
+                    <div class="asset-option" data-asset="artwork-1">
+                        <div class="asset-icon">AW</div>
+                        <span>艺术品资产</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="asset-overview">
+                <div class="overview-card">
+                    <div class="card-header">
+                        <i class="fas fa-coins"></i>
+                        <h2>资产概览</h2>
+                    </div>
+                    <div class="card-content">
+                        <div class="asset-stats">
+                            <div class="stat">
+                                <div class="live-indicator"></div>
+                                <div class="stat-value" id="current-value">¥2,450,000</div>
+                                <div class="stat-label">当前价值</div>
+                            </div>
+                            <div class="stat">
+                                <div class="live-indicator"></div>
+                                <div class="stat-value" id="daily-change">+3.2%</div>
+                                <div class="stat-label">24小时变化</div>
+                            </div>
+                            <div class="stat">
+                                <div class="live-indicator"></div>
+                                <div class="stat-value" id="volatility">中等</div>
+                                <div class="stat-label">波动性</div>
+                            </div>
+                            <div class="stat">
+                                <div class="live-indicator"></div>
+                                <div class="stat-value" id="market-cap">¥125亿</div>
+                                <div class="stat-label">市场总值</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="overview-card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-pie"></i>
+                        <h2>价值分布</h2>
+                    </div>
+                    <div class="card-content">
+                        <div class="asset-stats">
+                            <div class="stat">
+                                <div class="live-indicator"></div>
+                                <div class="stat-value" id="intrinsic-value">¥1,850,000</div>
+                                <div class="stat-label">内在价值</div>
+                            </div>
+                            <div class="stat">
+                                <div class="live-indicator"></div>
+                                <div class="stat-value" id="market-premium">¥600,000</div>
+                                <div class="stat-label">市场溢价</div>
+                            </div>
+                            <div class="stat">
+                                <div class="live-indicator"></div>
+                                <div class="stat-value" id="growth-potential">高</div>
+                                <div class="stat-label">增长潜力</div>
+                            </div>
+                            <div class="stat">
+                                <div class="live-indicator"></div>
+                                <div class="stat-value" id="liquidity-score">82</div>
+                                <div class="stat-label">流动性评分</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 市场情绪指标 -->
+            <div class="market-sentiment">
+                <div class="sentiment-header">
+                    <div class="sentiment-title">
+                        <i class="fas fa-heart"></i>
+                        <h2>市场情绪分析</h2>
+                    </div>
+                    <div class="sentiment-meta">
+                        <span>数据更新于: <span id="sentiment-update-time">刚刚</span></span>
+                    </div>
+                </div>
+                <div class="sentiment-chart">
+                    <canvas id="sentiment-chart"></canvas>
+                </div>
+                <div class="sentiment-value" id="sentiment-score">68</div>
+                <div class="sentiment-label" id="sentiment-label">积极</div>
+                <div class="sentiment-description" id="sentiment-description">
+                    市场参与者情绪积极，社交媒体讨论热度上升，投资者信心增强
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2><i class="fas fa-chart-line"></i> 价值趋势分析</h2>
+                    <div class="chart-controls">
+                        <button class="time-btn active" data-range="7">7天</button>
+                        <button class="time-btn" data-range="30">30天</button>
+                        <button class="time-btn" data-range="90">90天</button>
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="valuation-chart"></canvas>
+                </div>
+            </div>
+            
+            <!-- 预测模型 -->
+            <div class="prediction-models">
+                <div class="model-card">
+                    <div class="model-header">
+                        <i class="fas fa-brain"></i>
+                        <h3>LSTM神经网络</h3>
+                    </div>
+                    <p class="model-desc">基于长短期记忆网络的时序预测模型，擅长捕捉长期依赖关系，特别适合处理时间序列数据中的复杂模式。</p>
+                    <div class="model-stats">
+                        <div class="model-stat">
+                            <div class="model-stat-value">92.7%</div>
+                            <div class="model-stat-label">预测准确率</div>
+                        </div>
+                        <div class="model-stat">
+                            <div class="model-stat-value">15min</div>
+                            <div class="model-stat-label">更新频率</div>
+                        </div>
+                        <div class="model-stat">
+                            <div class="model-stat-value">87%</div>
+                            <div class="model-stat-label">置信度</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="model-card">
+                    <div class="model-header">
+                        <i class="fas fa-calculator"></i>
+                        <h3>多因子回归模型</h3>
+                    </div>
+                    <p class="model-desc">综合考虑宏观经济指标、市场供需关系和资产特性的加权算法模型，提供稳定可靠的估值参考。</p>
+                    <div class="model-stats">
+                        <div class="model-stat">
+                            <div class="model-stat-value">89.5%</div>
+                            <div class="model-stat-label">预测准确率</div>
+                        </div>
+                        <div class="model-stat">
+                            <div class="model-stat-value">1h</div>
+                            <div class="model-stat-label">更新频率</div>
+                        </div>
+                        <div class="model-stat">
+                            <div class="model-stat-value">92%</div>
+                            <div class="model-stat-label">置信度</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 显示加载动画
+            const loadingOverlay = document.getElementById('loading-overlay');
+            loadingOverlay.classList.add('active');
+            
+            // 模拟加载过程
+            setTimeout(() => {
+                loadingOverlay.classList.remove('active');
+                initCharts();
+                initEventListeners();
+                startDataUpdates();
+            }, 1500);
+        });
+
+        // 初始化图表
+        function initCharts() {
+            // 市场情绪图表
+            const sentimentCtx = document.getElementById('sentiment-chart').getContext('2d');
+            const sentimentChart = new Chart(sentimentCtx, {
+                type: 'line',
+                data: {
+                    labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月'],
+                    datasets: [{
+                        label: '市场情绪指数',
+                        data: [42, 48, 53, 49, 58, 63, 68],
+                        borderColor: '#f6d365',
+                        backgroundColor: 'rgba(246, 211, 101, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#f6d365',
+                        pointRadius: 3,
+                        pointHoverRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(22, 30, 46, 0.9)',
+                            titleColor: '#e6f1ff',
+                            bodyColor: '#8ca0c7',
+                            borderColor: '#22304a',
+                            borderWidth: 1,
+                            padding: 12,
+                            displayColors: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: false
+                        },
+                        y: {
+                            display: false,
+                            min: 0,
+                            max: 100
+                        }
+                    },
+                    elements: {
+                        line: {
+                            borderWidth: 2
+                        }
+                    }
+                }
+            });
+
+            // 估值趋势图表
+            const valuationCtx = document.getElementById('valuation-chart').getContext('2d');
+            const valuationChart = new Chart(valuationCtx, {
+                type: 'line',
+                data: {
+                    labels: generateDateLabels(7),
+                    datasets: [{
+                        label: '资产价值',
+                        data: [2350000, 2380000, 2410000, 2390000, 2430000, 2440000, 2450000],
+                        borderColor: '#00c6ff',
+                        backgroundColor: 'rgba(0, 198, 255, 0.05)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#00c6ff',
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(22, 30, 46, 0.9)',
+                            titleColor: '#e6f1ff',
+                            bodyColor: '#8ca0c7',
+                            borderColor: '#22304a',
+                            borderWidth: 1,
+                            padding: 12,
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return `价值: ¥${context.raw.toLocaleString()}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false,
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#8ca0c7',
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(34, 48, 74, 0.3)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#8ca0c7',
+                                font: {
+                                    size: 12
+                                },
+                                callback: function(value) {
+                                    return '¥' + (value / 10000) + '万';
+                                }
+                            }
+                        }
+                    },
+                    elements: {
+                        line: {
+                            borderWidth: 2.5
+                        }
+                    }
+                }
+            });
+
+            // 存储图表实例以便后续更新
+            window.appCharts = {
+                sentiment: sentimentChart,
+                valuation: valuationChart
+            };
+        }
+
+        // 初始化事件监听器
+        function initEventListeners() {
+            // 资产选择器切换
+            const assetOptions = document.querySelectorAll('.asset-option');
+            assetOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // 移除其他选项的active类
+                    assetOptions.forEach(opt => opt.classList.remove('active'));
+                    // 为当前选项添加active类
+                    this.classList.add('active');
+                    
+                    // 显示加载动画
+                    const loadingOverlay = document.getElementById('loading-overlay');
+                    loadingOverlay.classList.add('active');
+                    
+                    // 模拟资产切换加载
+                    setTimeout(() => {
+                        updateAssetData(this.dataset.asset);
+                        loadingOverlay.classList.remove('active');
+                    }, 800);
+                });
+            });
+
+            // 时间范围按钮切换
+            const timeButtons = document.querySelectorAll('.time-btn');
+            timeButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // 移除其他按钮的active类
+                    timeButtons.forEach(b => b.classList.remove('active'));
+                    // 为当前按钮添加active类
+                    this.classList.add('active');
+                    
+                    // 更新图表数据
+                    const days = parseInt(this.dataset.range);
+                    updateValuationChart(days);
+                });
+            });
+
+            // 退出登录按钮
+            const logoutBtn = document.getElementById('logout-btn');
+            logoutBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (confirm('确定要退出登录吗？')) {
+                    window.location.href = this.href;
+                }
+            });
+        }
+
+        // 生成日期标签
+        function generateDateLabels(days) {
+            const labels = [];
+            const today = new Date();
+            
+            for (let i = days - 1; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(today.getDate() - i);
+                labels.push(`${date.getMonth() + 1}/${date.getDate()}`);
+            }
+            
+            return labels;
+        }
+
+        // 更新估值图表
+        function updateValuationChart(days) {
+            const chart = window.appCharts.valuation;
+            const labels = generateDateLabels(days);
+            
+            // 生成模拟数据
+            const baseValue = 2450000;
+            const data = [];
+            
+            for (let i = 0; i < days; i++) {
+                // 生成围绕基准值的随机波动
+                const fluctuation = (Math.random() - 0.4) * 50000;
+                data.push(Math.round(baseValue + fluctuation));
+            }
+            
+            // 更新图表数据
+            chart.data.labels = labels;
+            chart.data.datasets[0].data = data;
+            chart.update();
+        }
+
+        // 更新资产数据
+        function updateAssetData(assetId) {
+            // 模拟不同资产的数据
+            const assetData = {
+                'digital-asset-1': {
+                    currentValue: '¥2,450,000',
+                    dailyChange: '+3.2%',
+                    volatility: '中等',
+                    marketCap: '¥125亿',
+                    intrinsicValue: '¥1,850,000',
+                    marketPremium: '¥600,000',
+                    growthPotential: '高',
+                    liquidityScore: '82'
+                },
+                'digital-asset-2': {
+                    currentValue: '¥1,820,000',
+                    dailyChange: '-1.5%',
+                    volatility: '高',
+                    marketCap: '¥98亿',
+                    intrinsicValue: '¥1,540,000',
+                    marketPremium: '¥280,000',
+                    growthPotential: '中',
+                    liquidityScore: '76'
+                },
+                'real-estate-1': {
+                    currentValue: '¥5,680,000',
+                    dailyChange: '+0.3%',
+                    volatility: '低',
+                    marketCap: '¥890亿',
+                    intrinsicValue: '¥5,420,000',
+                    marketPremium: '¥260,000',
+                    growthPotential: '中',
+                    liquidityScore: '45'
+                },
+                'equity-1': {
+                    currentValue: '¥3,240,000',
+                    dailyChange: '+2.7%',
+                    volatility: '中高',
+                    marketCap: '¥245亿',
+                    intrinsicValue: '¥2,980,000',
+                    marketPremium: '¥260,000',
+                    growthPotential: '高',
+                    liquidityScore: '91'
+                },
+                'artwork-1': {
+                    currentValue: '¥8,760,000',
+                    dailyChange: '+1.2%',
+                    volatility: '中',
+                    marketCap: '¥320亿',
+                    intrinsicValue: '¥7,950,000',
+                    marketPremium: '¥810,000',
+                    growthPotential: '中高',
+                    liquidityScore: '38'
+                }
+            };
+
+            // 更新页面数据
+            const data = assetData[assetId];
+            if (data) {
+                document.getElementById('current-value').textContent = data.currentValue;
+                document.getElementById('daily-change').textContent = data.dailyChange;
+                document.getElementById('volatility').textContent = data.volatility;
+                document.getElementById('market-cap').textContent = data.marketCap;
+                document.getElementById('intrinsic-value').textContent = data.intrinsicValue;
+                document.getElementById('market-premium').textContent = data.marketPremium;
+                document.getElementById('growth-potential').textContent = data.growthPotential;
+                document.getElementById('liquidity-score').textContent = data.liquidityScore;
+                
+                // 添加数值变化动画
+                const statValues = document.querySelectorAll('.stat-value');
+                statValues.forEach(el => {
+                    el.classList.add('change-up');
+                    setTimeout(() => el.classList.remove('change-up'), 1000);
+                });
+            }
+        }
+
+        // 模拟数据定时更新
+        function startDataUpdates() {
+            setInterval(() => {
+                // 显示更新指示器
+                const updateIndicator = document.getElementById('update-indicator');
+                updateIndicator.classList.add('active');
+                
+                // 随机更新部分数据
+                const currentValueEl = document.getElementById('current-value');
+                const currentValue = parseInt(currentValueEl.textContent.replace(/[^\d]/g, ''));
+                const change = Math.round((Math.random() - 0.4) * 10000);
+                const newValue = currentValue + change;
+                
+                currentValueEl.textContent = '¥' + newValue.toLocaleString();
+                
+                // 更新日变化率
+                const dailyChangeEl = document.getElementById('daily-change');
+                const currentChange = parseFloat(dailyChangeEl.textContent);
+                const newChange = (currentChange + (Math.random() - 0.4) * 0.5).toFixed(1);
+                dailyChangeEl.textContent = (newChange >= 0 ? '+' : '') + newChange + '%';
+                
+                // 添加变化动画
+                currentValueEl.classList.add(change >= 0 ? 'change-up' : 'change-down');
+                dailyChangeEl.classList.add(change >= 0 ? 'change-up' : 'change-down');
+                
+                setTimeout(() => {
+                    currentValueEl.classList.remove(change >= 0 ? 'change-up' : 'change-down');
+                    dailyChangeEl.classList.remove(change >= 0 ? 'change-up' : 'change-down');
+                    updateIndicator.classList.remove('active');
+                }, 1000);
+                
+                // 更新情绪指数
+                const sentimentScoreEl = document.getElementById('sentiment-score');
+                const currentScore = parseInt(sentimentScoreEl.textContent);
+                const scoreChange = Math.round((Math.random() - 0.4) * 3);
+                const newScore = Math.max(0, Math.min(100, currentScore + scoreChange));
+                sentimentScoreEl.textContent = newScore;
+                
+                // 更新情绪标签
+                const sentimentLabelEl = document.getElementById('sentiment-label');
+                if (newScore >= 70) {
+                    sentimentLabelEl.textContent = '非常积极';
+                } else if (newScore >= 50) {
+                    sentimentLabelEl.textContent = '积极';
+                } else if (newScore >= 30) {
+                    sentimentLabelEl.textContent = '中性';
+                } else {
+                    sentimentLabelEl.textContent = '消极';
+                }
+                
+                // 更新情绪图表最后一个数据点
+                const sentimentChart = window.appCharts.sentiment;
+                const lastIndex = sentimentChart.data.datasets[0].data.length - 1;
+                sentimentChart.data.datasets[0].data[lastIndex] = newScore;
+                sentimentChart.update();
+                
+                // 更新最后更新时间
+                document.getElementById('sentiment-update-time').textContent = '刚刚';
+                
+            }, 15000); // 每15秒更新一次
+        }
+    </script>
+</body>
+</html>

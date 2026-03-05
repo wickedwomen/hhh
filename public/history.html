@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>操作历史 - 资链通</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00c6ff;
+            --primary-dark: #0072ff;
+            --secondary: #6a11cb;
+            --success: #00f2c3;
+            --warning: #f6d365;
+            --danger: #ff416c;
+            --dark-bg: #0a0e17;
+            --dark-card: #161e2e;
+            --dark-border: #22304a;
+            --text-light: #e6f1ff;
+            --text-gray: #8ca0c7;
+            --card-radius: 22px;
+            --transition: all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+            --card-shadow: 0 8px 32px 0 rgba(0,198,255,0.10), 0 1.5px 8px 0 rgba(0,0,0,0.10);
+        }
+
+        :root.light-theme {
+            --dark-bg: #f5f7fa;
+            --dark-card: #ffffff;
+            --dark-border: #e1e8ed;
+            --text-light: #2d3748;
+            --text-gray: #718096;
+            --card-shadow: 0 8px 32px 0 rgba(0,0,0,0.05), 0 1.5px 8px 0 rgba(0,0,0,0.03);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-light);
+            line-height: 1.7;
+            letter-spacing: 0.01em;
+            overflow-x: hidden;
+            position: relative;
+            transition: background-color 0.5s ease;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 10% 20%, rgba(0, 198, 255, 0.13) 0%, transparent 30%),
+                        radial-gradient(circle at 90% 80%, rgba(106, 17, 203, 0.10) 0%, transparent 35%);
+            z-index: -1;
+            transition: opacity 0.5s ease;
+        }
+
+        .light-theme body::before {
+            opacity: 0.5;
+        }
+
+        .light-theme .top-bar {
+            background: rgba(245, 247, 250, 0.95);
+        }
+
+        /* 顶部导航栏 */
+        .top-bar {
+            height: 70px;
+            background: rgba(10, 14, 23, 0.92);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 38px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            border-bottom: 1.5px solid var(--dark-border);
+            box-shadow: 0 6px 24px rgba(0, 198, 255, 0.08);
+            backdrop-filter: blur(14px);
+            transition: var(--transition);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .logo-icon {
+            font-size: 32px;
+            color: var(--primary);
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover .logo-icon {
+            transform: rotate(15deg) scale(1.1);
+        }
+
+        .logo-text {
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1.5px;
+        }
+
+        .nav-items {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-item {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--dark-card);
+            border: 1.5px solid var(--dark-border);
+            color: var(--text-gray);
+            font-size: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .nav-item:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-2px) scale(1.06);
+            box-shadow: 0 4px 12px rgba(0, 198, 255, 0.2);
+        }
+
+        .theme-toggle {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--dark-card);
+            border: 1.5px solid var(--dark-border);
+            color: var(--text-gray);
+            font-size: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            color: var(--warning);
+            border-color: var(--warning);
+            transform: translateY(-2px) scale(1.06);
+            box-shadow: 0 4px 12px rgba(246, 211, 101, 0.2);
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -7px;
+            right: -7px;
+            background: var(--danger);
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            transition: transform 0.3s ease;
+        }
+
+        .user-profile:hover .avatar {
+            transform: scale(1.1);
+        }
+
+        .username {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 230px;
+            background: var(--dark-card);
+            border-radius: 14px;
+            padding: 12px 0;
+            margin-top: 18px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(12px);
+            transition: var(--transition);
+            border: 1.5px solid var(--dark-border);
+            box-shadow: 0 12px 36px rgba(0, 198, 255, 0.10);
+            z-index: 110;
+        }
+
+        .user-profile:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 24px;
+            color: var(--text-gray);
+            text-decoration: none;
+            transition: var(--transition);
+            font-size: 15px;
+            border-radius: 8px;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(0, 198, 255, 0.13);
+            color: var(--primary);
+            transform: scale(1.04);
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            bottom: 0;
+            width: 250px;
+            background: rgba(10, 14, 23, 0.90);
+            padding: 32px 0 18px 0;
+            overflow-y: auto;
+            z-index: 90;
+            transition: var(--transition);
+            border-right: 1.5px solid var(--dark-border);
+            backdrop-filter: blur(14px);
+        }
+
+        .light-theme .sidebar {
+            background: rgba(245, 247, 250, 0.95);
+        }
+
+        .sidebar-section {
+            padding: 0 22px 22px;
+            margin-bottom: 22px;
+            border-bottom: 1.5px solid var(--dark-border);
+        }
+
+        .sidebar-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-title::after {
+            content: '';
+            flex: 1;
+            height: 1.5px;
+            background: linear-gradient(to right, var(--primary), transparent);
+            margin-left: 12px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 15px 22px;
+            color: var(--text-gray);
+            text-decoration: none;
+            border-radius: 10px;
+            margin: 10px 0;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            font-size: 16px;
+        }
+
+        .sidebar-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            transform: translateX(-100%);
+            transition: var(--transition);
+        }
+
+        .sidebar-link:hover {
+            background: rgba(0, 198, 255, 0.13);
+            color: var(--primary);
+        }
+
+        .sidebar-link.active {
+            background: rgba(0, 198, 255, 0.18);
+            color: var(--primary);
+        }
+
+        .sidebar-link.active::before {
+            transform: translateX(0);
+        }
+
+        /* 主内容区 */
+        .container {
+            margin-left: 250px;
+            padding: 110px 48px 48px;
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+        
+        /* 页面头部 */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 1.5rem 2rem;
+            background: linear-gradient(135deg, #1a202cbb 0%, #2d3748cc 100%);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            color: #fff;
+            position: relative;
+            min-height: 90px;
+            border-radius: var(--card-radius);
+            margin-bottom: 2rem;
+            transition: var(--transition);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .light-theme .page-header {
+            background: linear-gradient(135deg, #edf2f7 0%, #e2e8f0 100%);
+            border-bottom: 1px solid #e2e8f0;
+            color: #2d3748;
+        }
+
+        .page-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            color: var(--text-light);
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(22, 30, 46, 0.7);
+            border: 1px solid var(--dark-border);
+            border-radius: 8px;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .back-btn:hover {
+            background: rgba(0, 198, 255, 0.15);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        /* 通用卡片样式 */
+        .card {
+            background: var(--dark-card);
+            border-radius: var(--card-radius);
+            padding: 25px;
+            border: 1px solid var(--dark-border);
+            box-shadow: var(--card-shadow);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,198,255,0.15), 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--dark-border);
+        }
+        
+        .card-header i {
+            font-size: 24px;
+            color: var(--primary);
+        }
+        
+        .card-header h3 {
+            font-size: 20px;
+            color: var(--text-light);
+        }
+        
+        /* 操作历史样式 */
+        .history-filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--dark-border);
+        }
+        
+        .filter-btn {
+            padding: 8px 16px;
+            background: rgba(22, 30, 46, 0.7);
+            border: 1px solid var(--dark-border);
+            border-radius: 8px;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .filter-btn:hover, .filter-btn.active {
+            background: rgba(0, 198, 255, 0.15);
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .history-list {
+            margin-top: 15px;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--dark-border);
+            animation: fadeIn 0.3s ease-out;
+            transition: background-color 0.3s ease;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .history-item:hover {
+            background-color: rgba(0, 198, 255, 0.05);
+        }
+        
+        .history-info {
+            flex: 1;
+        }
+        
+        .history-time {
+            font-size: 14px;
+            color: var(--text-gray);
+            margin-bottom: 5px;
+        }
+        
+        .history-action {
+            font-size: 16px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        
+        .history-details {
+            font-size: 14px;
+            color: var(--text-gray);
+            margin-top: 4px;
+        }
+        
+        .history-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: transform 0.2s ease;
+        }
+        
+        .status-badge:hover {
+            transform: scale(1.05);
+        }
+        
+        .status-success {
+            background: rgba(0, 242, 195, 0.15);
+            color: #00f2c3;
+            border: 1px solid rgba(0, 242, 195, 0.3);
+        }
+        
+        .status-pending {
+            background: rgba(246, 211, 101, 0.15);
+            color: #f6d365;
+            border: 1px solid rgba(246, 211, 101, 0.3);
+        }
+        
+        .status-failed {
+            background: rgba(255, 65, 108, 0.15);
+            color: #ff416c;
+            border: 1px solid rgba(255, 65, 108, 0.3);
+        }
+        
+        .export-btn {
+            padding: 12px 20px;
+            background: rgba(22, 93, 255, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            color: var(--primary);
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .export-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 198, 255, 0.3);
+        }
+        
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 23, 0.9);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+        
+        .modal-content {
+            background: var(--dark-card);
+            border-radius: var(--card-radius);
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid var(--dark-border);
+            position: relative;
+            transform: translateY(30px);
+            transition: transform 0.3s ease;
+        }
+        
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--text-gray);
+            font-size: 24px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .close-modal:hover {
+            color: var(--primary);
+            transform: rotate(90deg);
+        }
+        
+        .modal-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: var(--text-light);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-gray);
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(10, 14, 23, 0.5);
+            border: 1px solid var(--dark-border);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-size: 16px;
+            transition: var(--transition);
+        }
+        
+        .light-theme .form-control {
+            background: rgba(255, 255, 255, 0.8);
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 198, 255, 0.2);
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+        
+        .submit-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 198, 255, 0.3);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .container {
+                padding-left: 24px;
+                padding-right: 24px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .container {
+                padding-top: 90px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .container {
+                margin-left: 70px;
+                padding-top: 90px;
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+            
+            .sidebar-title span, 
+            .sidebar-link span {
+                display: none;
+            }
+            
+            .sidebar-link {
+                justify-content: center;
+                padding: 15px;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+                padding: 1rem;
+                min-height: auto;
+            }
+            
+            .top-bar {
+                padding: 0 16px;
+            }
+            
+            .username {
+                display: none;
+            }
+            
+            .nav-items {
+                gap: 8px;
+            }
+            
+            .nav-item, .theme-toggle {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+            
+            .history-filters {
+                gap: 10px;
+            }
+            
+            .filter-btn {
+                padding: 6px 12px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-header {
+                padding: 20px 16px;
+            }
+            
+            .history-item {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .history-status {
+                justify-content: flex-start;
+                margin-top: 8px;
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        /* 加载更多按钮 */
+        .load-more {
+            width: 100%;
+            padding: 12px;
+            background: transparent;
+            border: 1px dashed var(--dark-border);
+            border-radius: 8px;
+            color: var(--text-gray);
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 20px;
+        }
+
+        .load-more:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="top-bar">
+        <div class="logo">
+            <i class="fas fa-link logo-icon"></i>
+            <div class="logo-text">资链通</div>
+        </div>
+        
+        <div class="nav-items">
+            <div class="theme-toggle">
+                <i class="fas fa-moon"></i>
+            </div>
+            
+            <a class="nav-item" href="#">
+                <i class="fas fa-bell"></i>
+                <div class="notification-count">3</div>
+            </a>
+            
+            <a class="nav-item" href="settings.html">
+                <i class="fas fa-cog"></i>
+            </a>
+            
+            <div class="user-profile">
+                <div class="avatar">USER</div>
+                <div class="username">管理员</div>
+                
+                <div class="dropdown-menu">
+                    <a class="dropdown-item" href="profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>个人中心</span>
+                    </a>
+                    <a class="dropdown-item" href="settings.html">
+                        <i class="fas fa-cog"></i>
+                        <span>账户设置</span>
+                    </a>
+                    <a class="dropdown-item" href="history.html" class="active">
+                        <i class="fas fa-history"></i>
+                        <span>操作历史</span>
+                    </a>
+                    <a class="dropdown-item" href="login.html">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>退出登录</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">
+                <i class="fas fa-sitemap"></i>
+                <span>系统架构层级</span>
+            </div>
+            <a href="main.html" class="sidebar-link">
+                <i class="fas fa-layer-group"></i>
+                <span>主系统</span>
+            </a>
+            <a href="profile.html" class="sidebar-link">
+                <i class="fas fa-user"></i>
+                <span>个人中心</span>
+            </a>
+            <a href="settings.html" class="sidebar-link">
+                <i class="fas fa-cogs"></i>
+                <span>账户设置</span>
+            </a>
+            <a href="history.html" class="sidebar-link active">
+                <i class="fas fa-history"></i>
+                <span>操作历史</span>
+            </a>
+        </div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-title">
+                <i class="fas fa-microchip"></i>
+                <span>核心技术模块</span>
+            </div>
+            <a href="smart-ownership.html" class="sidebar-link">
+                <i class="fas fa-fingerprint"></i>
+                <span>智能确权</span>
+            </a>
+            <a href="dynamic-valuation.html" class="sidebar-link">
+                <i class="fas fa-chart-line"></i>
+                <span>动态估值</span>
+            </a>
+            <a href="cross-chain-trade.html" class="sidebar-link">
+                <i class="fas fa-exchange-alt"></i>
+                <span>跨链交易</span>
+            </a>
+            <a href="institutional-custody.html" class="sidebar-link">
+                <i class="fas fa-shield-alt"></i>
+                <span>机构托管</span>
+            </a>
+            <a href="ai-economy.html" class="sidebar-link">
+                <i class="fas fa-robot"></i>
+                <span>AI自治经济</span>
+            </a>
+        </div>
+    </div>
+    
+    <!-- 主内容区 -->
+    <div class="container">
+        <div class="page-header">
+            <h2><i class="fas fa-history"></i> 操作历史</h2>
+            <a class="back-btn" href="main.html"><i class="fas fa-arrow-left"></i> 返回首页</a>
+        </div>
+        
+        <div class="card">
+            <div class="history-filters">
+                <button class="filter-btn active" data-filter="all">全部操作</button>
+                <button class="filter-btn" data-filter="success">成功操作</button>
+                <button class="filter-btn" data-filter="pending">待处理</button>
+                <button class="filter-btn" data-filter="failed">失败操作</button>
+                <button class="filter-btn" data-filter="trade">交易相关</button>
+                <button class="filter-btn" data-filter="asset">资产管理</button>
+            </div>
+            
+            <div class="history-list" id="history-container">
+                <!-- 操作历史将通过JS动态生成 -->
+            </div>
+            
+            <button class="load-more" id="load-more">加载更多</button>
+            <button class="export-btn" id="export-btn"><i class="fas fa-file-export"></i> 导出历史记录</button>
+        </div>
+    </div>
+    
+    <!-- 导出模态框 -->
+    <div class="modal" id="export-modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-export"><i class="fas fa-times"></i></button>
+            <h2 class="modal-title"><i class="fas fa-file-export"></i> 导出选项</h2>
+            
+            <div class="form-group">
+                <label for="export-format">导出格式</label>
+                <select id="export-format" class="form-control">
+                    <option value="csv">CSV (逗号分隔值)</option>
+                    <option value="excel">Excel (XLSX)</option>
+                    <option value="pdf">PDF 文档</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="date-range">日期范围</label>
+                <select id="date-range" class="form-control">
+                    <option value="all">全部日期</option>
+                    <option value="week">最近一周</option>
+                    <option value="month">最近一个月</option>
+                    <option value="quarter">最近三个月</option>
+                    <option value="custom">自定义日期范围</option>
+                </select>
+            </div>
+            
+            <div class="form-group" id="custom-date" style="display: none;">
+                <label for="start-date">开始日期</label>
+                <input type="date" id="start-date" class="form-control">
+                
+                <label for="end-date" style="margin-top: 10px;">结束日期</label>
+                <input type="date" id="end-date" class="form-control">
+            </div>
+            
+            <button class="submit-btn" id="confirm-export">确认导出</button>
+        </div>
+        <!-- 在历史页面添加导出功能 -->
+        <div class="history-actions">
+            <div class="filter-group">
+                <select class="form-control" id="history-filter">
+                    <option value="all">全部记录</option>
+                    <option value="success">成功交易</option>
+                    <option value="failed">失败交易</option>
+                </select>
+            </div>
+            <button class="btn" id="export-history">
+                <i class="fas fa-download"></i> 导出记录
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 修复错误：补充完整自定义日期输入框标签
+        
+        // 历史记录数据
+        const historyData = [
+            {
+                time: '2023-11-15 14:30:22',
+                action: '资产转账',
+                details: '转账 0.5 ETH 至账户 0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+                status: 'success',
+                type: 'trade'
+            },
+            {
+                time: '2023-11-14 09:15:47',
+                action: '创建智能合约',
+                details: '部署新的资产确权合约 v1.2.0',
+                status: 'success',
+                type: 'asset'
+            },
+            {
+                time: '2023-11-13 16:42:18',
+                action: '跨链交易',
+                details: '从 BSC 链转移 100 USDT 至 ETH 链',
+                status: 'pending',
+                type: 'trade'
+            },
+            {
+                time: '2023-11-12 11:05:33',
+                action: '修改账户权限',
+                details: '更新了子账户操作权限设置',
+                status: 'success',
+                type: 'asset'
+            },
+            {
+                time: '2023-11-11 20:22:09',
+                action: '资产估值',
+                details: '执行了动态估值算法 v3.5',
+                status: 'failed',
+                type: 'asset'
+            },
+            {
+                time: '2023-11-10 15:10:55',
+                action: '交易订单',
+                details: '限价买入 2 BTC @ $36,500',
+                status: 'success',
+                type: 'trade'
+            }
+        ];
+
+        // 更多历史记录数据（用于加载更多）
+        const moreHistoryData = [
+            {
+                time: '2023-11-09 08:45:12',
+                action: '账户登录',
+                details: '从新设备（IP: 123.45.67.89）登录',
+                status: 'success',
+                type: 'asset'
+            },
+            {
+                time: '2023-11-08 13:22:37',
+                action: 'AI 分析报告',
+                details: '生成季度资产配置分析报告',
+                status: 'success',
+                type: 'asset'
+            },
+            {
+                time: '2023-11-07 19:50:11',
+                action: '交易撤销',
+                details: '撤销未成交的 ETH/USDT 订单',
+                status: 'success',
+                type: 'trade'
+            },
+            {
+                time: '2023-11-06 10:18:44',
+                action: '密码修改',
+                details: '更新账户登录密码',
+                status: 'success',
+                type: 'asset'
+            },
+            {
+                time: '2023-11-05 17:33:29',
+                action: '批量转账',
+                details: '向 5 个地址分发奖励代币',
+                status: 'failed',
+                type: 'trade'
+            }
+        ];
+
+        // DOM 元素
+        const historyContainer = document.getElementById('history-container');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const exportBtn = document.getElementById('export-btn');
+        const exportModal = document.getElementById('export-modal');
+        const closeExport = document.getElementById('close-export');
+        const confirmExport = document.getElementById('confirm-export');
+        const dateRangeSelect = document.getElementById('date-range');
+        const customDateContainer = document.getElementById('custom-date');
+        const loadMoreBtn = document.getElementById('load-more');
+        const themeToggle = document.querySelector('.theme-toggle');
+
+        // 初始化页面
+        function init() {
+            renderHistory(historyData);
+            setupEventListeners();
+            checkThemePreference();
+        }
+
+        // 渲染历史记录
+        function renderHistory(data) {
+            historyContainer.innerHTML = '';
+            
+            if (data.length === 0) {
+                historyContainer.innerHTML = `
+                    <div style="text-align: center; padding: 40px 0; color: var(--text-gray);">
+                        <i class="fas fa-search" style="font-size: 48px; margin-bottom: 15px; opacity: 0.5;"></i>
+                        <p>没有找到匹配的操作记录</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            data.forEach((item, index) => {
+                // 添加延迟动画效果
+                setTimeout(() => {
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'history-item';
+                    historyItem.setAttribute('data-status', item.status);
+                    historyItem.setAttribute('data-type', item.type);
+                    
+                    historyItem.innerHTML = `
+                        <div class="history-info">
+                            <div class="history-time">${item.time}</div>
+                            <div class="history-action">${item.action}</div>
+                            <div class="history-details">${item.details}</div>
+                        </div>
+                        <div class="history-status">
+                            <span class="status-badge status-${item.status}">
+                                ${item.status === 'success' ? '成功' : 
+                                  item.status === 'pending' ? '待处理' : '失败'}
+                            </span>
+                        </div>
+                    `;
+                    
+                    historyContainer.appendChild(historyItem);
+                }, index * 100);
+            });
+        }
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 过滤按钮点击事件
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // 更新活跃状态
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    
+                    const filter = button.getAttribute('data-filter');
+                    filterHistory(filter);
+                });
+            });
+            
+            // 导出按钮点击事件
+            exportBtn.addEventListener('click', () => {
+                exportModal.classList.add('active');
+            });
+            
+            // 关闭导出模态框
+            closeExport.addEventListener('click', () => {
+                exportModal.classList.remove('active');
+            });
+            
+            // 点击模态框外部关闭
+            exportModal.addEventListener('click', (e) => {
+                if (e.target === exportModal) {
+                    exportModal.classList.remove('active');
+                }
+            });
+            
+            // 日期范围选择变化
+            dateRangeSelect.addEventListener('change', () => {
+                if (dateRangeSelect.value === 'custom') {
+                    customDateContainer.style.display = 'block';
+                } else {
+                    customDateContainer.style.display = 'none';
+                }
+            });
+            
+            // 确认导出
+            confirmExport.addEventListener('click', () => {
+                const format = document.getElementById('export-format').value;
+                const range = dateRangeSelect.value;
+                
+                // 模拟导出操作
+                confirmExport.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 正在导出...';
+                
+                setTimeout(() => {
+                    alert(`已成功导出操作历史 (格式: ${format}, 范围: ${range})`);
+                    exportModal.classList.remove('active');
+                    confirmExport.innerHTML = '确认导出';
+                }, 1500);
+            });
+            
+            // 加载更多
+            loadMoreBtn.addEventListener('click', () => {
+                loadMoreBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 加载中...';
+                
+                setTimeout(() => {
+                    // 将更多数据添加到现有数据中
+                    const allData = [...historyData, ...moreHistoryData];
+                    renderHistory(allData);
+                    loadMoreBtn.textContent = '已加载全部';
+                    loadMoreBtn.disabled = true;
+                    loadMoreBtn.style.opacity = '0.7';
+                }, 1000);
+            });
+            
+            // 主题切换
+            themeToggle.addEventListener('click', toggleTheme);
+        }
+
+        // 过滤历史记录
+        function filterHistory(filter) {
+            let filteredData;
+            
+            if (filter === 'all') {
+                filteredData = [...historyData, ...moreHistoryData.filter(item => 
+                    document.getElementById('load-more').disabled
+                )];
+            } else if (filter === 'success' || filter === 'pending' || filter === 'failed') {
+                filteredData = historyData.filter(item => item.status === filter);
+                if (document.getElementById('load-more').disabled) {
+                    filteredData = [...filteredData, ...moreHistoryData.filter(item => item.status === filter)];
+                }
+            } else if (filter === 'trade' || filter === 'asset') {
+                filteredData = historyData.filter(item => item.type === filter);
+                if (document.getElementById('load-more').disabled) {
+                    filteredData = [...filteredData, ...moreHistoryData.filter(item => item.type === filter)];
+                }
+            }
+            
+            renderHistory(filteredData);
+        }
+
+        // 切换主题
+        function toggleTheme() {
+            const root = document.documentElement;
+            const isLight = root.classList.toggle('light-theme');
+            const icon = themeToggle.querySelector('i');
+            
+            if (isLight) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'light');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // 检查主题偏好
+        function checkThemePreference() {
+            const savedTheme = localStorage.getItem('theme');
+            const isLight = savedTheme === 'light' || 
+                          (!savedTheme && window.matchMedia('(prefers-color-scheme: light)').matches);
+            
+            const icon = themeToggle.querySelector('i');
+            
+            if (isLight) {
+                document.documentElement.classList.add('light-theme');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', init);
+        // 导出历史记录功能
+        document.getElementById('export-history').addEventListener('click', function() {
+            const filter = document.getElementById('history-filter').value;
+            exportHistory(filter).then(() => {
+                addLog('历史记录导出成功', 'success');
+            }).catch(err => {
+                addLog(`导出失败: ${err.message}`, 'error');
+            });
+        });
+
+        function exportHistory(filter) {
+            return new Promise((resolve, reject) => {
+                // 模拟导出逻辑
+                setTimeout(() => {
+                    // 实际项目中应根据filter筛选数据并生成CSV或Excel文件
+                    resolve();
+                }, 1000);
+            });
+        }
+    </script>
+</body>
+</html>

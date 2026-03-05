@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>主系统 - 资链通</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00c6ff;
+            --primary-dark: #0072ff;
+            --secondary: #6a11cb;
+            --success: #00f2c3;
+            --warning: #f6d365;
+            --danger: #ff416c;
+            --dark-bg: #0a0e17;
+            --dark-card: #161e2e;
+            --dark-border: #22304a;
+            --text-light: #e6f1ff;
+            --text-gray: #8ca0c7;
+            --card-radius: 22px;
+            --transition: all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+            --card-shadow: 0 8px 32px 0 rgba(0,198,255,0.10), 0 1.5px 8px 0 rgba(0,0,0,0.10);
+        }
+
+        :root.light-theme {
+            --dark-bg: #f5f7fa;
+            --dark-card: #ffffff;
+            --dark-border: #e1e8ed;
+            --text-light: #2d3748;
+            --text-gray: #718096;
+            --card-shadow: 0 8px 32px 0 rgba(0,0,0,0.05), 0 1.5px 8px 0 rgba(0,0,0,0.03);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-light);
+            line-height: 1.7;
+            letter-spacing: 0.01em;
+            overflow-x: hidden;
+            position: relative;
+            transition: background-color 0.5s ease;
+        }
+
+        /* 顶部导航栏 */
+        .top-bar {
+            height: 70px;
+            background: rgba(10, 14, 23, 0.92);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 38px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            border-bottom: 1.5px solid var(--dark-border);
+            box-shadow: 0 6px 24px rgba(0, 198, 255, 0.08);
+        }
+
+        .light-theme .top-bar {
+            background: rgba(245, 247, 250, 0.95);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .logo-icon {
+            font-size: 32px;
+            color: var(--primary);
+        }
+
+        .logo-text {
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1.5px;
+        }
+
+        .nav-items {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-item {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--dark-card);
+            border: 1.5px solid var(--dark-border);
+            color: var(--text-gray);
+            font-size: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .nav-item:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-2px) scale(1.06);
+        }
+
+        .theme-toggle {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--dark-card);
+            border: 1.5px solid var(--dark-border);
+            color: var(--text-gray);
+            font-size: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            color: var(--warning);
+            border-color: var(--warning);
+            transform: translateY(-2px) scale(1.06);
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -7px;
+            right: -7px;
+            background: var(--danger);
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .username {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 230px;
+            background: var(--dark-card);
+            border-radius: 14px;
+            padding: 12px 0;
+            margin-top: 18px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(12px);
+            transition: var(--transition);
+            border: 1.5px solid var(--dark-border);
+            box-shadow: 0 12px 36px rgba(0, 198, 255, 0.10);
+            z-index: 110;
+        }
+
+        .user-profile:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 24px;
+            color: var(--text-gray);
+            text-decoration: none;
+            transition: var(--transition);
+            font-size: 15px;
+            border-radius: 8px;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(0, 198, 255, 0.13);
+            color: var(--primary);
+            transform: scale(1.04);
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            bottom: 0;
+            width: 250px;
+            background: rgba(10, 14, 23, 0.90);
+            padding: 32px 0 18px 0;
+            overflow-y: auto;
+            z-index: 90;
+            transition: var(--transition);
+            border-right: 1.5px solid var(--dark-border);
+        }
+
+        .light-theme .sidebar {
+            background: rgba(245, 247, 250, 0.95);
+        }
+
+        .sidebar-section {
+            padding: 0 22px 22px;
+            margin-bottom: 22px;
+            border-bottom: 1.5px solid var(--dark-border);
+        }
+
+        .sidebar-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-title::after {
+            content: '';
+            flex: 1;
+            height: 1.5px;
+            background: linear-gradient(to right, var(--primary), transparent);
+            margin-left: 12px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 15px 22px;
+            color: var(--text-gray);
+            text-decoration: none;
+            border-radius: 10px;
+            margin: 10px 0;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            font-size: 16px;
+        }
+
+        .sidebar-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            transform: translateX(-100%);
+            transition: var(--transition);
+        }
+
+        .sidebar-link:hover {
+            background: rgba(0, 198, 255, 0.13);
+            color: var(--primary);
+        }
+
+        .sidebar-link.active {
+            background: rgba(0, 198, 255, 0.18);
+            color: var(--primary);
+        }
+
+        .sidebar-link.active::before {
+            transform: translateX(0);
+        }
+
+        /* 主内容区 */
+        .container {
+            margin-left: 250px;
+            padding: 110px 48px 48px;
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+        
+        /* 系统头部容器 */
+        .system-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            background: linear-gradient(135deg, #1a202cbb 0%, #2d3748cc 100%);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            color: #fff;
+            position: relative;
+            min-height: 90px;
+            border-radius: var(--card-radius);
+            margin-bottom: 2rem;
+        }
+
+        .light-theme .system-header {
+            background: linear-gradient(135deg, #edf2f7 0%, #e2e8f0 100%);
+            border-bottom: 1px solid #e2e8f0;
+            color: #2d3748;
+        }
+
+        .system-identity {
+            position: relative;
+            z-index: 1;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .solution-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.3rem 1rem;
+            background: linear-gradient(90deg, rgba(72,187,120,0.18) 0%, rgba(66,153,225,0.13) 100%);
+            border: 1px solid #48bb78;
+            border-radius: 1rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #68d391;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+            backdrop-filter: blur(4px);
+        }
+
+        .light-theme .solution-badge {
+            background: linear-gradient(90deg, rgba(72,187,120,0.08) 0%, rgba(66,153,225,0.08) 100%);
+        }
+
+        .system-name {
+            display: flex;
+            flex-direction: column;
+            gap: 0.1rem;
+        }
+
+        .system-name h1 {
+            margin: 0;
+            font-size: 2.1rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: baseline;
+            gap: 0.7rem;
+            background: linear-gradient(90deg, #68d391 0%, #4299e1 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .light-theme .system-name h1 {
+            background: linear-gradient(90deg, #2b6cb0 0%, #38a169 100%);
+        }
+
+        .system-name .module {
+            font-size: 1.05rem;
+            font-weight: 400;
+            color: #a0aec0;
+            opacity: 0.8;
+            background: none;
+            -webkit-text-fill-color: initial;
+        }
+
+        .light-theme .system-name .module {
+            color: #4a5568;
+        }
+
+        .system-code {
+            margin: 0.2rem 0 0;
+            font-size: 0.92rem;
+            color: #cbd5e0;
+            font-family: 'SF Mono', Monaco, monospace;
+            opacity: 0.85;
+            letter-spacing: 0.5px;
+        }
+
+        .light-theme .system-code {
+            color: #718096;
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            position: relative;
+            z-index: 1;
+            margin-left: auto;
+            justify-content: flex-end;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.98rem;
+            padding: 0.5rem 1.1rem;
+            background: linear-gradient(90deg, rgba(72,187,120,0.08) 0%, rgba(66,153,225,0.08) 100%);
+            border-radius: 0.9rem;
+            font-weight: 600;
+            color: #68d391;
+            border: 1px solid rgba(72,187,120,0.18);
+            backdrop-filter: blur(4px);
+        }
+
+        .light-theme .status-indicator {
+            background: linear-gradient(90deg, rgba(72,187,120,0.05) 0%, rgba(66,153,225,0.05) 100%);
+            color: #38a169;
+        }
+
+        .pulse-dot {
+            width: 0.7rem;
+            height: 0.7rem;
+            background: linear-gradient(135deg, #48bb78 60%, #38b2ac 100%);
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .version-tag {
+            padding: 0.35rem 0.8rem;
+            background: rgba(255, 255, 255, 0.13);
+            border-radius: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #e2e8f0;
+            font-family: 'SF Mono', Monaco, monospace;
+            letter-spacing: 0.5px;
+            margin-left: 0.5rem;
+            opacity: 0.92;
+            border: 1px solid #334155;
+        }
+
+        .light-theme .version-tag {
+            background: rgba(0, 0, 0, 0.05);
+            color: #2d3748;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* 主体内容 */
+        .main-content {
+            display: flex;
+            gap: 36px;
+            flex-wrap: wrap;
+        }
+
+        /* 架构面板 */
+        .architecture-panel {
+            flex: 1;
+            min-width: 350px;
+            background: var(--dark-card);
+            border-radius: var(--card-radius);
+            padding: 36px;
+            border: 1.5px solid var(--dark-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .architecture-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 32px;
+        }
+
+        .panel-title i {
+            font-size: 30px;
+            color: var(--primary);
+        }
+
+        .panel-title h2 {
+            font-size: 25px;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        /* 层级样式 */
+        .layer {
+            padding: 22px;
+            margin: 18px 0;
+            background: rgba(22, 30, 46, 0.82);
+            border-radius: 15px;
+            border: 1.5px solid var(--dark-border);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .light-theme .layer {
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .layer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 198, 255, 0.1), transparent);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .layer:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+        }
+
+        .layer.active {
+            border-color: var(--primary);
+            background: rgba(0, 198, 255, 0.13);
+        }
+
+        .layer-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-bottom: 12px;
+        }
+
+        .layer-title i {
+            font-size: 22px;
+            color: var(--primary);
+        }
+
+        .layer-desc {
+            font-size: 15px;
+            color: var(--text-gray);
+            line-height: 1.7;
+            padding-left: 36px;
+        }
+
+        .layer-badge {
+            background: rgba(0, 198, 255, 0.22);
+            color: var(--primary);
+            font-size: 13px;
+            padding: 5px 14px;
+            border-radius: 22px;
+            margin-left: 18px;
+            border: 1.2px solid var(--primary);
+        }
+
+        /* 技术面板 */
+        .tech-panel {
+            flex: 2;
+            min-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 36px;
+        }
+
+        .preview-card {
+            background: var(--dark-card);
+            border-radius: var(--card-radius);
+            padding: 36px;
+            border: 1.5px solid var(--dark-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preview-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, var(--secondary), var(--primary));
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .preview-title {
+            font-size: 23px;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        .controls {
+            display: flex;
+            gap: 14px;
+        }
+
+        .control-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(22, 30, 46, 0.82);
+            border: 1.5px solid var(--dark-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-gray);
+            font-size: 19px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .light-theme .control-btn {
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .control-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .preview-content {
+            background: rgba(10, 14, 23, 0.55);
+            border-radius: 15px;
+            min-height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px;
+            border: 1.5px solid var(--dark-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .light-theme .preview-content {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .placeholder {
+            text-align: center;
+            color: var(--text-gray);
+            max-width: 520px;
+            padding: 22px;
+        }
+
+        .placeholder i {
+            font-size: 62px;
+            margin-bottom: 28px;
+            color: var(--primary);
+        }
+
+        .placeholder p {
+            font-size: 19px;
+            line-height: 1.7;
+        }
+
+        .modules-container {
+            background: var(--dark-card);
+            border-radius: var(--card-radius);
+            padding: 36px;
+            border: 1.5px solid var(--dark-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modules-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+        }
+
+        .tech-modules {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 22px;
+            margin-top: 28px;
+        }
+
+        .tech-module {
+            background: rgba(22, 30, 46, 0.82);
+            border-radius: 15px;
+            padding: 28px;
+            text-align: center;
+            border: 1.5px solid var(--dark-border);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .light-theme .tech-module {
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .tech-module::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary);
+            transform: translateY(-100%);
+            transition: var(--transition);
+        }
+
+        .tech-module:hover {
+            transform: translateY(-6px);
+            border-color: var(--primary);
+        }
+
+        .tech-module:hover::before {
+            transform: translateY(0);
+        }
+
+        .module-icon {
+            width: 74px;
+            height: 74px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 22px;
+            color: white;
+            font-size: 30px;
+        }
+
+        .module-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-bottom: 13px;
+        }
+
+        .module-desc {
+            font-size: 15px;
+            color: var(--text-gray);
+            line-height: 1.6;
+        }
+
+        /* 新增预览卡片样式 */
+        .tech-detail {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(18, 26, 41, 0.95);
+            padding: 30px;
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        .light-theme .tech-detail {
+            background: rgba(255, 255, 255, 0.98);
+        }
+
+        .tech-detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-gray);
+            transition: var(--transition);
+        }
+
+        .close-btn:hover {
+            color: var(--primary);
+            transform: rotate(90deg);
+        }
+
+        .tech-detail-content {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .layer-detail-title {
+            font-size: 28px;
+            margin-bottom: 15px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .layer-detail-desc {
+            font-size: 18px;
+            line-height: 1.8;
+            color: var(--text-gray);
+            margin-bottom: 20px;
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: rgba(0, 198, 255, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .light-theme .feature-card {
+            background: rgba(0, 198, 255, 0.05);
+        }
+
+        .feature-card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .feature-card ul {
+            padding-left: 20px;
+        }
+
+        .feature-card li {
+            margin-bottom: 10px;
+            color: var(--text-light);
+        }
+
+        /* 搜索框样式 */
+        .search-container {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 20px;
+            padding-left: 50px;
+            border-radius: 50px;
+            border: 1.5px solid var(--dark-border);
+            background: var(--dark-card);
+            color: var(--text-light);
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 198, 255, 0.15);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-gray);
+            font-size: 20px;
+        }
+
+        /* 性能监控面板 */
+        .monitor-panel {
+            background: var(--dark-card);
+            border-radius: var(--card-radius);
+            padding: 24px;
+            border: 1.5px solid var(--dark-border);
+            margin-top: 24px;
+        }
+
+        .monitor-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .monitor-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        .monitor-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .stat-card {
+            padding: 16px;
+            border-radius: 12px;
+            background: rgba(22, 30, 46, 0.82);
+            border: 1.5px solid var(--dark-border);
+        }
+
+        .light-theme .stat-card {
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .stat-title {
+            font-size: 14px;
+            color: var(--text-gray);
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-trend {
+            font-size: 12px;
+            color: var(--success);
+            margin-top: 4px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .architecture-panel, .tech-panel {
+                width: 100%;
+                min-width: auto;
+            }
+            
+            .tech-modules {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+        }
+
+        @media (max-width: 992px) {
+            .container {
+                padding-left: 24px;
+                padding-right: 24px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .container {
+                margin-left: 70px;
+                padding-top: 90px;
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+            
+            .sidebar-title span, 
+            .sidebar-link span {
+                display: none;
+            }
+            
+            .sidebar-link {
+                justify-content: center;
+                padding: 15px;
+            }
+            
+            .system-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+                padding: 1rem;
+                min-height: auto;
+            }
+            
+            .system-status {
+                width: 100%;
+                justify-content: flex-start;
+                margin-left: 0;
+                gap: 1rem;
+            }
+            
+            .system-name h1 { 
+                font-size: 1.6rem; 
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .system-name .module { 
+                font-size: 0.9rem; 
+                margin-top: 0.5rem;
+            }
+            
+            .system-code { font-size: 0.8rem; }
+            
+            .top-bar {
+                padding: 0 16px;
+            }
+            
+            .username {
+                display: none;
+            }
+            
+            .nav-items {
+                gap: 8px;
+            }
+            
+            .nav-item, .theme-toggle {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tech-modules {
+                grid-template-columns: 1fr;
+            }
+            
+            .system-header {
+                padding: 20px 16px;
+            }
+            
+            .system-name h1 {
+                font-size: 1.4rem;
+            }
+            
+            .status-indicator, .version-tag {
+                font-size: 0.85rem;
+                padding: 0.4rem 0.8rem;
+            }
+            
+            .architecture-panel, .preview-card, .modules-container {
+                padding: 24px 16px;
+            }
+            
+            .preview-content {
+                min-height: 280px;
+                padding: 16px;
+            }
+            
+            .placeholder i {
+                font-size: 48px;
+            }
+            
+            .placeholder p {
+                font-size: 16px;
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .architecture-panel, .preview-card, .modules-container {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .layer:nth-child(1) { animation-delay: 0.1s; }
+        .layer:nth-child(2) { animation-delay: 0.2s; }
+        .layer:nth-child(3) { animation-delay: 0.3s; }
+        .layer:nth-child(4) { animation-delay: 0.4s; }
+        .layer:nth-child(5) { animation-delay: 0.5s; }
+
+        .tech-module:nth-child(1) { animation-delay: 0.1s; }
+        .tech-module:nth-child(2) { animation-delay: 0.2s; }
+        .tech-module:nth-child(3) { animation-delay: 0.3s; }
+        .tech-module:nth-child(4) { animation-delay: 0.4s; }
+        .tech-module:nth-child(5) { animation-delay: 0.5s; }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="top-bar">
+        <div class="logo">
+            <i class="fas fa-link logo-icon"></i>
+            <div class="logo-text">资链通</div>
+        </div>
+        
+        <div class="nav-items">
+            <div class="theme-toggle">
+                <i class="fas fa-moon"></i>
+            </div>
+            
+            <a class="nav-item" href="#">
+                <i class="fas fa-bell"></i>
+                <div class="notification-count">3</div>
+            </a>
+            
+            <a class="nav-item" href="settings.html">
+                <i class="fas fa-cog"></i>
+            </a>
+            
+            <div class="user-profile">
+                <div class="avatar">USER</div>
+                <div class="username">管理员</div>
+                
+                <div class="dropdown-menu">
+                    <a class="dropdown-item" href="profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>个人中心</span>
+                    </a>
+                    <a class="dropdown-item" href="settings.html">
+                        <i class="fas fa-cog"></i>
+                        <span>账户设置</span>
+                    </a>
+                    <a class="dropdown-item" href="history.html">
+                        <i class="fas fa-history"></i>
+                        <span>操作历史</span>
+                    </a>
+                    <a class="dropdown-item" href="login.html">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>退出登录</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">
+                <i class="fas fa-sitemap"></i>
+                <span>系统架构层级</span>
+            </div>
+            <a href="main.html" class="sidebar-link active">
+                <i class="fas fa-layer-group"></i>
+                <span>主系统</span>
+            </a>
+            <a href="profile.html" class="sidebar-link">
+                <i class="fas fa-user"></i>
+                <span>个人中心</span>
+            </a>
+            <a href="settings.html" class="sidebar-link">
+                <i class="fas fa-cogs"></i>
+                <span>账户设置</span>
+            </a>
+            <a href="history.html" class="sidebar-link">
+                <i class="fas fa-history"></i>
+                <span>操作历史</span>
+            </a>
+        </div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-title">
+                <i class="fas fa-microchip"></i>
+                <span>核心技术模块</span>
+            </div>
+            <a href="smart-ownership.html" class="sidebar-link">
+                <i class="fas fa-fingerprint"></i>
+                <span>智能确权</span>
+            </a>
+            <a href="dynamic-valuation.html" class="sidebar-link">
+                <i class="fas fa-chart-line"></i>
+                <span>动态估值</span>
+            </a>
+            <a href="cross-chain-trade.html" class="sidebar-link">
+                <i class="fas fa-exchange-alt"></i>
+                <span>跨链交易</span>
+            </a>
+            <a href="institutional-custody.html" class="sidebar-link">
+                <i class="fas fa-shield-alt"></i>
+                <span>机构托管</span>
+            </a>
+            <a href="ai-economy.html" class="sidebar-link">
+                <i class="fas fa-robot"></i>
+                <span>AI自治经济</span>
+            </a>
+        </div>
+    </div>
+    
+    <!-- 主内容区 -->
+    <div class="container">
+        <div class="system-header">
+            <div class="system-identity">
+                <div class="solution-badge">区块链优秀解决方案</div>
+                <h1 class="system-name">
+                    资链通 - 虚实生态智能体协同区块链管理子系统
+                    <span class="module">基于区块链的智能体协同型虚实资产管理平台</span>
+                </h1>
+                <p class="system-code">ID: MAIN-2025</p>
+            </div>
+            <div class="system-status">
+                <div class="version-tag">v1.0</div>
+                <div class="status-indicator">
+                    <div class="pulse-dot"></div>
+                    <span>运行中</span>
+                </div>
+            </div>
+        </div>
+        <div class="main-content">
+            <div class="architecture-panel">
+                <div class="panel-title">
+                    <i class="fas fa-sitemap"></i>
+                    <h2>系统架构层级</h2>
+                </div>
+                
+                <!-- 搜索框 -->
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="search-input" id="layer-search" placeholder="搜索层级或模块...">
+                </div>
+                
+                <!-- 为每个层级添加data-layer属性 -->
+                <div class="layer active" data-layer="user">
+                    <div class="layer-title">
+                        <i class="fas fa-user"></i>
+                        用户层
+                        <span class="layer-badge">UI/UX</span>
+                    </div>
+                    <div class="layer-desc">终端用户访问接口与应用交互层，提供直观的操作界面和用户体验</div>
+                </div>
+                
+                <div class="layer" data-layer="app">
+                    <div class="layer-title">
+                        <i class="fas fa-cube"></i>
+                        应用层
+                        <span class="layer-badge">核心逻辑</span>
+                    </div>
+                    <div class="layer-desc">五大核心技术模块实现业务功能，包括智能确权、动态估值等</div>
+                </div>
+                
+                <div class="layer" data-layer="service">
+                    <div class="layer-title">
+                        <i class="fas fa-cogs"></i>
+                        服务层
+                        <span class="layer-badge">API</span>
+                    </div>
+                    <div class="layer-desc">提供标准化接口服务及数据处理，支持系统间通信和数据交换</div>
+                </div>
+                
+                <div class="layer" data-layer="data">
+                    <div class="layer-title">
+                        <i class="fas fa-database"></i>
+                        数据层
+                        <span class="layer-badge">存储</span>
+                    </div>
+                    <div class="layer-desc">分布式数据存储与管理服务，确保数据安全和高可用性</div>
+                </div>
+                
+                <div class="layer" data-layer="infra">
+                    <div class="layer-title">
+                        <i class="fas fa-server"></i>
+                        基础设施层
+                        <span class="layer-badge">DevOps</span>
+                    </div>
+                    <div class="layer-desc">云服务、网络及硬件基础设施，提供系统运行的基础环境</div>
+                </div>
+                
+                <!-- 性能监控面板 -->
+                <div class="monitor-panel">
+                    <div class="monitor-header">
+                        <i class="fas fa-chart-line"></i>
+                        <h3 class="monitor-title">系统性能监控</h3>
+                    </div>
+                    <div class="monitor-stats">
+                        <div class="stat-card">
+                            <div class="stat-title">CPU 使用率</div>
+                            <div class="stat-value">24%</div>
+                            <div class="stat-trend"><i class="fas fa-arrow-down"></i> 5%</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-title">内存使用</div>
+                            <div class="stat-value">1.2GB</div>
+                            <div class="stat-trend"><i class="fas fa-arrow-up"></i> 0.1GB</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-title">网络延迟</div>
+                            <div class="stat-value">42ms</div>
+                            <div class="stat-trend"><i class="fas fa-arrow-down"></i> 8ms</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-title">在线用户</div>
+                            <div class="stat-value">128</div>
+                            <div class="stat-trend"><i class="fas fa-arrow-up"></i> 12</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tech-panel">
+                <div class="preview-card">
+                    <div class="preview-header">
+                        <h2 class="preview-title">子系统功能预览</h2>
+                        <div class="controls">
+                            <div class="control-btn"><i class="fas fa-expand"></i></div>
+                            <div class="control-btn"><i class="fas fa-cog"></i></div>
+                        </div>
+                    </div>
+                    <div class="preview-content" id="preview-container">
+                        <div class="placeholder">
+                            <i class="fas fa-mouse-pointer"></i>
+                            <p>选择左侧架构层级或下方技术模块查看详细实现效果与功能演示</p>
+                        </div>
+                        
+                        <!-- 新增层级详情容器 -->
+                        <div class="tech-detail" id="layer-detail">
+                            <div class="tech-detail-header">
+                                <h2 id="detail-title">层级详情</h2>
+                                <button class="close-btn" id="close-detail">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <div class="tech-detail-content">
+                                <h1 class="layer-detail-title" id="layer-title"></h1>
+                                <p class="layer-detail-desc" id="layer-desc"></p>
+                                <div class="feature-list" id="layer-features"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modules-container">
+                    <div class="panel-title">
+                        <i class="fas fa-microchip"></i>
+                        <h2>核心技术模块</h2>
+                    </div>
+                    <div class="tech-modules">
+                        <a class="tech-module" href="smart-ownership.html">
+                            <div class="module-icon">
+                                <i class="fas fa-fingerprint"></i>
+                            </div>
+                            <div class="module-title">智能确权</div>
+                            <div class="module-desc">区块链指纹验证与资产认证技术</div>
+                        </a>
+                        
+                        <a class="tech-module" href="dynamic-valuation.html">
+                            <div class="module-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="module-title">动态估值</div>
+                            <div class="module-desc">机器学习驱动的实时价值评估系统</div>
+                        </a>
+                        
+                        <a class="tech-module" href="cross-chain-trade.html">
+                            <div class="module-icon">
+                                <i class="fas fa-exchange-alt"></i>
+                            </div>
+                            <div class="module-title">跨链交易</div>
+                            <div class="module-desc">去中心化多链资产交换协议</div>
+                        </a>
+                        
+                        <a class="tech-module" href="institutional-custody.html">
+                            <div class="module-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="module-title">机构托管</div>
+                            <div class="module-desc">安全多方计算资产托管方案</div>
+                        </a>
+                        
+                        <a class="tech-module" href="ai-economy.html">
+                            <div class="module-icon">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="module-title">AI自治经济</div>
+                            <div class="module-desc">智能体协同的生态激励系统</div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 层级数据定义
+        const layerData = {
+            'user': {
+                title: '用户层 (UI/UX)',
+                desc: '作为用户与系统的交互入口，通过可视化界面实现操作指令输入与数据反馈',
+                features: [
+                    {
+                        title: '核心功能',
+                        items: [
+                            '身份认证：支持数字证书、多因素认证',
+                            '操作面板：融资申请、资产查询、交易监控等',
+                            '权限管理：按角色分配数据访问权限'
+                        ]
+                    },
+                    {
+                        title: '技术实现',
+                        items: [
+                            '响应式设计适配多终端',
+                            '基于角色的访问控制(RBAC)',
+                            '实时数据可视化展示'
+                        ]
+                    }
+                ]
+            },
+            'app': {
+                title: '应用层 (核心逻辑)',
+                desc: '封装供应链金融业务逻辑，通过智能合约实现自动化业务流程',
+                features: [
+                    {
+                        title: '核心模块',
+                        items: [
+                            '智能合约引擎：自动化执行融资合约',
+                            '资产管理：资产数字化登记与跨链交易',
+                            '风险评估：动态评估链上数据风险等级'
+                        ]
+                    },
+                    {
+                        title: '技术特性',
+                        items: [
+                            '模块化业务组件',
+                            '插件式功能扩展',
+                            '实时交易监控系统'
+                        ]
+                    }
+                ]
+            },
+            'service': {
+                title: '服务层 (API)',
+                desc: '提供标准化接口连接应用层与底层技术，实现数据转换与服务调度',
+                features: [
+                    {
+                        title: '核心服务',
+                        items: [
+                            'API网关：外部系统接入与数据格式转换',
+                            '负载均衡与流量控制',
+                            '分布式缓存提升查询效率'
+                        ]
+                    },
+                    {
+                        title: '技术架构',
+                        items: [
+                            '微服务架构设计',
+                            '服务治理框架',
+                            '异步消息队列'
+                        ]
+                    }
+                ]
+            },
+            'data': {
+                title: '数据层 (存储)',
+                desc: '通过分布式账本与共识机制保障数据不可篡改性和可追溯性',
+                features: [
+                    {
+                        title: '核心技术',
+                        items: [
+                            '联盟链PBFT共识机制',
+                            '跨链互操作技术',
+                            '数据哈希存证'
+                        ]
+                    },
+                    {
+                        title: '数据管理',
+                        items: [
+                            '分布式数据存储',
+                            '数据加密与隐私保护',
+                            '数据生命周期管理'
+                        ]
+                    }
+                ]
+            },
+            'infra': {
+                title: '基础设施层 (DevOps)',
+                desc: '提供系统运行的物理/虚拟化资源与运维支持',
+                features: [
+                    {
+                        title: '网络架构',
+                        items: [
+                            '混合云部署架构',
+                            '容器化弹性伸缩',
+                            '分布式存储系统'
+                        ]
+                    },
+                    {
+                        title: '运维体系',
+                        items: [
+                            '自动化部署流水线',
+                            '监控告警系统',
+                            '灾难恢复机制'
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // 初始化交互
+        function initInteractions() {
+            // 主题切换
+            const themeToggle = document.querySelector('.theme-toggle');
+            themeToggle.addEventListener('click', function() {
+                document.documentElement.classList.toggle('light-theme');
+                const icon = themeToggle.querySelector('i');
+                if (document.documentElement.classList.contains('light-theme')) {
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                } else {
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                }
+                // 保存主题偏好
+                localStorage.setItem('theme', document.documentElement.classList.contains('light-theme') ? 'light' : 'dark');
+            });
+
+            // 检查保存的主题偏好
+            if (localStorage.getItem('theme') === 'light') {
+                document.documentElement.classList.add('light-theme');
+                themeToggle.querySelector('i').classList.remove('fa-moon');
+                themeToggle.querySelector('i').classList.add('fa-sun');
+            }
+
+            // 层级点击事件
+            document.querySelectorAll('.layer').forEach(layer => {
+                layer.addEventListener('click', function() {
+                    const layerId = this.dataset.layer;
+                    const data = layerData[layerId];
+                    
+                    // 更新详情内容
+                    document.getElementById('layer-title').textContent = data.title;
+                    document.getElementById('layer-desc').textContent = data.desc;
+                    
+                    // 生成特性列表
+                    const featuresContainer = document.getElementById('layer-features');
+                    featuresContainer.innerHTML = '';
+                    data.features.forEach(feature => {
+                        const featureCard = document.createElement('div');
+                        featureCard.className = 'feature-card';
+                        featureCard.innerHTML = `
+                            <h3>${feature.title}</h3>
+                            <ul>
+                                ${feature.items.map(item => `<li>${item}</li>`).join('')}
+                            </ul>
+                        `;
+                        featuresContainer.appendChild(featureCard);
+                    });
+                    
+                    // 显示详情
+                    document.getElementById('layer-detail').style.display = 'block';
+                    document.getElementById('preview-container').scrollTop = 0;
+                    
+                    // 更新激活状态
+                    document.querySelectorAll('.layer').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 保存当前选中的层级
+                    localStorage.setItem('selectedLayer', layerId);
+                });
+            });
+
+            // 恢复上次选择的层级
+            const savedLayer = localStorage.getItem('selectedLayer');
+            if (savedLayer) {
+                const layerElement = document.querySelector(`.layer[data-layer="${savedLayer}"]`);
+                if (layerElement) {
+                    layerElement.click();
+                }
+            }
+
+            // 关闭详情
+            document.getElementById('close-detail').addEventListener('click', function() {
+                document.getElementById('layer-detail').style.display = 'none';
+                localStorage.removeItem('selectedLayer');
+            });
+
+            // 技术模块点击事件
+            document.querySelectorAll('.tech-module').forEach(module => {
+                module.addEventListener('click', function() {
+                    // 添加脉冲动画
+                    this.style.animation = 'pulse 0.5s';
+                    setTimeout(() => {
+                        this.style.animation = '';
+                    }, 500);
+                });
+            });
+            
+            // 搜索功能
+            const searchInput = document.getElementById('layer-search');
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                document.querySelectorAll('.layer').forEach(layer => {
+                    const title = layer.querySelector('.layer-title').textContent.toLowerCase();
+                    const desc = layer.querySelector('.layer-desc').textContent.toLowerCase();
+                    
+                    if (title.includes(searchTerm) || desc.includes(searchTerm)) {
+                        layer.style.display = 'block';
+                    } else {
+                        layer.style.display = 'none';
+                    }
+                });
+            });
+            
+            // 添加脉冲动画样式
+            const style = document.createElement('style');
+            style.innerHTML = `
+                @keyframes pulse {
+                    0% { transform: scale(1); }
+                    50% { transform: scale(1.05); }
+                    100% { transform: scale(1); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initInteractions();
+        });
+    </script>
+</body>
+</html>
